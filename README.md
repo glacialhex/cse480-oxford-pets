@@ -44,7 +44,7 @@ results/tables/      every table as CSV (Tables 1.1-1.5, K-NN grid, confusion ma
 results/figures/     every figure as PNG
 results/logs/        settings chosen on VAL, timings, hardware
 notebooks/           demonstration notebook (reproduces Table 1.3 from features/ in seconds)
-report/              Milestone 1 report (PDF) and its source (template + style)
+report/              Milestone 1 report (PDF) and its source (template, style, logos)
 ```
 
 ## Setup

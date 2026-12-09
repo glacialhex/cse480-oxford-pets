@@ -1,9 +1,10 @@
 """Step 13: build report/m1_report.pdf from the template, the result tables and the figures.
 
 Every number and table in the report is read from results/ and features/ here, so the PDF
-always matches the files in the repository. Rendering: pandoc (Markdown -> standalone HTML)
-then headless Google Chrome (HTML -> PDF).
+always matches the files in the repository. Rendering: pandoc (Markdown -> standalone HTML),
+headless Google Chrome (HTML -> PDF), then PyMuPDF draws the running header with both logos.
 """
+import datetime
 import re
 import shutil
 import subprocess
@@ -12,6 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pymupdf
 
 from pets import config as C
 from pets.features import FEATURE_SET_LABELS, FEATURE_SETS
@@ -19,6 +21,11 @@ from pets.utils import load_json
 
 REPORT = C.ROOT / "report"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+STUDENT_NAME = "Youssef Mohammed Mahmoud Helmy Ismail"
+STUDENT_ID = "20p7954"
+COURSE = "CSE480 Machine Vision"
+LOGO_LEFT = REPORT / "assets" / "uel-logo.png"  # University of East London
+LOGO_RIGHT = REPORT / "assets" / "asu-eng-logo.png"  # Faculty of Engineering, Ain Shams University
 
 
 def pct(x, d=1):
@@ -348,8 +355,35 @@ def render(template: str, V: dict, TB: dict) -> str:
     return re.sub(r"\{\{([A-Za-z0-9_]+)\}\}", sub, template)
 
 
+def stamp_header(pdf: Path, title: str) -> None:
+    """Draw the running header on every page after the cover: UEL logo, course and student, ASU logo.
+
+    Chrome prints text in the page margins but not images, so the header goes on the finished
+    PDF, inside the 22 mm top margin that report.css keeps free.
+    """
+    mm = 72 / 25.4
+    doc = pymupdf.open(pdf)
+    for page in doc.pages(1):
+        x0, x1 = 14 * mm, page.rect.width - 14 * mm
+        page.insert_image(pymupdf.Rect(x0, 5 * mm, x0 + 12 * mm, 17 * mm), filename=LOGO_LEFT)
+        page.insert_image(pymupdf.Rect(x1 - 12 * mm, 5 * mm, x1, 17 * mm), filename=LOGO_RIGHT)
+        left = page.insert_textbox(pymupdf.Rect(x0 + 18 * mm, 6.4 * mm, x1 - 18 * mm, 18 * mm),
+                                   f"{COURSE} · Milestone 1\n{STUDENT_NAME} | {STUDENT_ID}", fontsize=8,
+                                   fontname="helv", color=(0.33, 0.33, 0.33), align=pymupdf.TEXT_ALIGN_CENTER)
+        assert left >= 0, "the header text does not fit its box"
+        page.draw_line((x0, 19 * mm), (x1, 19 * mm), color=(0.72, 0.72, 0.72), width=0.6)
+    meta = {k: v for k, v in doc.metadata.items() if k not in ("format", "encryption")}
+    doc.set_metadata(meta | {"title": title, "author": f"{STUDENT_NAME} ({STUDENT_ID})", "subject": COURSE})
+    tmp = pdf.with_name(pdf.stem + "_tmp.pdf")
+    doc.save(tmp, garbage=3, deflate=True)
+    doc.close()
+    tmp.replace(pdf)
+
+
 if __name__ == "__main__":
     V, TB = build_values_and_tables()
+    today = datetime.date.today()
+    V.update(student_name=STUDENT_NAME, student_id=STUDENT_ID, report_date=f"{today.day} {today:%B %Y}")
     md = render((REPORT / "m1_report_template.md").read_text(), V, TB)
     out_md = REPORT / "m1_report.md"
     out_md.write_text(md)
@@ -364,4 +398,5 @@ if __name__ == "__main__":
                     "--virtual-time-budget=10000", f"--print-to-pdf={pdf}", html.as_uri()], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     html.unlink()  # the PDF is the deliverable; the HTML is rebuilt on demand
+    stamp_header(pdf, f"{COURSE}, Milestone 1: features and nearest-neighbour classification on Oxford-IIIT Pet")
     print("wrote", pdf, f"{pdf.stat().st_size / 2**20:.1f} MB")

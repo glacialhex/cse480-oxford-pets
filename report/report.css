@@ -1,8 +1,9 @@
 @page {
   size: A4;
-  margin: 15mm 14mm 17mm 14mm;
+  margin: 22mm 14mm 17mm 14mm;  /* the top margin holds the header stamped by m1_13_report.py */
   @bottom-center { content: counter(page); font-size: 8.5pt; color: #777; }
 }
+@page :first { margin-top: 14mm; @bottom-center { content: none; } }  /* the cover: no header, no page number */
 html { font-size: 9.4pt; }
 body {
   font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -10,13 +11,22 @@ body {
   counter-reset: fig;
   hyphens: auto;
 }
-header#title-block-header { margin: 0 0 6px; text-align: left; }
-h1.title { font-size: 19pt; margin: 0; border: none; color: #1d4f8c; }
-p.subtitle { font-size: 12pt; margin: 2px 0 6px; color: #333; }
-.cover-meta { font-size: 8.5pt; color: #555; border-bottom: 1px solid #ccc; padding-bottom: 6px; margin-bottom: 4px; }
+header#title-block-header { display: none; }  /* the cover page below replaces pandoc's title block */
+.cover { height: 250mm; break-after: page; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.cover-logos { width: 100%; display: flex; justify-content: space-between; align-items: center; margin: 2mm 0 20mm; }
+.cover-logos img { height: 34mm; }
+.cover-inst { font-size: 12.5pt; line-height: 1.55; color: #333; }
+.cover-course { font-size: 21pt; font-weight: 700; color: #1d4f8c; margin-top: 30mm; }
+.cover-kind { font-size: 11.5pt; letter-spacing: 0.08em; text-transform: uppercase; color: #555; margin-top: 3mm; }
+.cover-title { font-size: 17pt; font-weight: 600; line-height: 1.3; margin: 14mm 12mm 0; color: #1b1b1b; }
+table.cover-details { width: auto; font-size: 11pt; margin: 34mm auto 0; }
+table.cover-details th, table.cover-details td { border: none; background: none; padding: 3px 12px; }
+table.cover-details th { text-align: right; color: #555; font-weight: 600; }
+table.cover-details td { text-align: left; }
+table.cover-details tr:nth-child(even) td { background: none; }
+table.cover-details code { font-size: 10pt; }
 h1 { font-size: 14.5pt; color: #1d4f8c; border-bottom: 1.4px solid #2f6db3; padding-bottom: 2px;
      margin: 0 0 8px; break-before: page; }
-h1#summary { break-before: avoid; margin-top: 10px; }
 h2 { font-size: 11.5pt; color: #1d4f8c; margin: 14px 0 5px; break-after: avoid; }
 p { margin: 4px 0 6px; text-align: justify; }
 ul { margin: 4px 0 6px; padding-left: 18px; }
@@ -35,5 +45,4 @@ pre { font-size: 7.2pt; line-height: 1.3; background: #f6f7f9; border: 0.5px sol
       break-inside: avoid; white-space: pre-wrap; }
 pre code { background: none; padding: 0; }
 em { color: #333; }
-.todo { border: 1px solid #e08a2c; background: #fff6ea; padding: 6px 8px; margin: 6px 0; }
 a { color: #1d4f8c; text-decoration: none; }

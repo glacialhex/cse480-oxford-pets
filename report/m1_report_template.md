@@ -3,8 +3,20 @@ title: "CSE480 Machine Vision — Milestone 1"
 subtitle: "Features and nearest-neighbour classification on Oxford-IIIT Pet"
 ---
 
-<div class="cover-meta">Ain Shams University · Faculty of Engineering · Mechatronics Engineering Department · Fall 2026<br>
-Team: see <a href="#individual-contributions">Individual contributions</a> · Repository tag: <code>m1-final</code></div>
+<div class="cover">
+<div class="cover-logos"><img src="assets/uel-logo.png" alt="University of East London"><img src="assets/asu-eng-logo.png" alt="Faculty of Engineering, Ain Shams University"></div>
+<div class="cover-inst">Ain Shams University · Faculty of Engineering<br>Mechatronics Engineering Department</div>
+<div class="cover-course">CSE480: Machine Vision</div>
+<div class="cover-kind">Project report · Milestone 1</div>
+<div class="cover-title">Features and nearest-neighbour classification on Oxford-IIIT Pet</div>
+<table class="cover-details">
+<tr><th>Student</th><td>{{student_name}}</td></tr>
+<tr><th>ID</th><td>{{student_id}}</td></tr>
+<tr><th>Semester</th><td>Fall 2026</td></tr>
+<tr><th>Date</th><td>{{report_date}}</td></tr>
+<tr><th>Repository</th><td>github.com/glacialhex/cse480-oxford-pets, tag <code>m1-final</code></td></tr>
+</table>
+</div>
 
 # Summary
 
@@ -427,24 +439,3 @@ interactions between steps were not explored. Images were squashed to a square, 
 descriptors are global and ignore the provided trimap, which could restrict them to the animal. We used one backbone,
 one set of descriptor parameters, and K-NN with uniform weights only. Times were measured on one laptop and include
 Python overheads.
-
-# Individual contributions
-
-<div class="todo">To be completed by the team before submission: one row per member, with name and student ID, listing
-the parts of the code and report each member wrote. Marks are individual and the oral assessment covers the whole
-code.</div>
-
-| member (name, ID) | contribution in Milestone 1 |
-|---|---|
-| | |
-| | |
-| | |
-| | |
-| | |
-
-Milestone 1 work packages, for reference: data download, splits and leakage check (`m1_01`, `m1_10`, `data.py`);
-preprocessing and its study (`preprocess.py`, `m1_02`); colour, LBP and GLCM descriptors (`descriptors.py`); HOG and
-pooled HOG (`descriptors.py`); backbone extraction (`backbone.py`, `m1_04`); BoVW (`bovw.py`, `m1_05`); feature
-matrices and dictionary (`m1_06`); K-NN, metrics and grid search (`knn.py`, `metrics.py`, `m1_07`, `m1_09`); mRMR
-(`m1_08`); cost measurements (`m1_11`); figures, report and demonstration notebook (`m1_12`, `m1_13`,
-`notebooks/`); unit tests (`tests/`).
