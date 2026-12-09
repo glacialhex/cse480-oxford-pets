@@ -1,0 +1,24 @@
+# Python 3.12
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+matplotlib==3.11.2
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+torch==2.15.0
+torchvision==0.29.2
+scikit-learn==1.9.1
+threadpoolctl==3.8.0
+mrmr_selection==0.2.8
+psutil==7.2.2
+tqdm==4.70.1
+
+# tests (reference implementations are used only inside tests/)
+pytest==9.2.0
+scikit-image==0.26.0
+
+# demonstration notebook
+jupyter==1.1.1
+nbformat==5.11.1
+nbconvert==7.17.2
+ipykernel==7.4.0

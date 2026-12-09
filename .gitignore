@@ -1,0 +1,13 @@
+# environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# dataset and decoded-image caches (downloaded / rebuilt by the pipeline)
+data/
+
+# intermediate report build
+report/*.html

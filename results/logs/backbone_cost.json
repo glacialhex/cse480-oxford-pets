@@ -1,0 +1,27 @@
+{
+  "model": "torchvision.models.swin_t",
+  "weights": "Swin_T_Weights.IMAGENET1K_V1",
+  "weights_url": "https://download.pytorch.org/models/swin_t-704ceda3.pth",
+  "imagenet_top1": 81.474,
+  "params_without_head": 27519354,
+  "device": "mps",
+  "batch": 64,
+  "input": "224x224 RGB, ImageNet mean/std",
+  "output_dim": 768,
+  "splits": {
+    "train": {
+      "n": 2944,
+      "time_per_image_s": 0.003871615135563922
+    },
+    "val": {
+      "n": 736,
+      "time_per_image_s": 0.003897279665777561
+    },
+    "test": {
+      "n": 3669,
+      "time_per_image_s": 0.003819930373961865
+    }
+  },
+  "mps_driver_allocated_mb": 3358.703125,
+  "peak_rss_mb": 1067.0625
+}

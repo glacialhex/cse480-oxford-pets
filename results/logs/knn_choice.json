@@ -1,0 +1,74 @@
+{
+  "colour": {
+    "n_features": 90,
+    "val_acc_1nn": 0.08423913043478261,
+    "val_f1_1nn": 0.08221933568102814,
+    "K": 3,
+    "distance": "cosine",
+    "val_acc_knn": 0.08967391304347826
+  },
+  "lbp": {
+    "n_features": 170,
+    "val_acc_1nn": 0.08288043478260869,
+    "val_f1_1nn": 0.07966888460827096,
+    "K": 15,
+    "distance": "euclidean",
+    "val_acc_knn": 0.09510869565217392
+  },
+  "glcm": {
+    "n_features": 60,
+    "val_acc_1nn": 0.050271739130434784,
+    "val_f1_1nn": 0.05145271990238297,
+    "K": 9,
+    "distance": "euclidean",
+    "val_acc_knn": 0.06385869565217392
+  },
+  "hog": {
+    "n_features": 324,
+    "val_acc_1nn": 0.08152173913043478,
+    "val_f1_1nn": 0.07645952615274376,
+    "K": 3,
+    "distance": "cosine",
+    "val_acc_knn": 0.10190217391304347
+  },
+  "hog_pooled": {
+    "n_features": 144,
+    "val_acc_1nn": 0.07336956521739131,
+    "val_f1_1nn": 0.07078624981882277,
+    "K": 3,
+    "distance": "cosine",
+    "val_acc_knn": 0.11005434782608696
+  },
+  "handcrafted": {
+    "n_features": 788,
+    "val_acc_1nn": 0.11548913043478261,
+    "val_f1_1nn": 0.11105636173885766,
+    "K": 15,
+    "distance": "cosine",
+    "val_acc_knn": 0.15353260869565216
+  },
+  "backbone": {
+    "n_features": 768,
+    "val_acc_1nn": 0.8709239130434783,
+    "val_f1_1nn": 0.8688599157901639,
+    "K": 15,
+    "distance": "cosine",
+    "val_acc_knn": 0.8980978260869565
+  },
+  "bovw": {
+    "n_features": 100,
+    "val_acc_1nn": 0.08152173913043478,
+    "val_f1_1nn": 0.07259032216303411,
+    "K": 9,
+    "distance": "cosine",
+    "val_acc_knn": 0.11548913043478261
+  },
+  "all": {
+    "n_features": 1656,
+    "val_acc_1nn": 0.8002717391304348,
+    "val_f1_1nn": 0.7975824296985905,
+    "K": 9,
+    "distance": "cosine",
+    "val_acc_knn": 0.8817934782608695
+  }
+}

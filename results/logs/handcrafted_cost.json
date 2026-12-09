@@ -1,0 +1,40 @@
+{
+  "config": {
+    "resolution": 64,
+    "filter": "none",
+    "contrast": "none",
+    "normalise": true
+  },
+  "workers": 12,
+  "splits": {
+    "train": {
+      "time_per_image_s": 0.001866274542566237,
+      "preprocess_per_image_s": 4.717151877348838e-05,
+      "wall_s": 0.842723042005673,
+      "workers": 12,
+      "n_images": 2944
+    },
+    "val": {
+      "time_per_image_s": 0.0018385261542077744,
+      "preprocess_per_image_s": 4.791409414990441e-05,
+      "wall_s": 0.4879304999485612,
+      "workers": 12,
+      "n_images": 736
+    },
+    "test": {
+      "time_per_image_s": 0.0018652322247490372,
+      "preprocess_per_image_s": 4.7094357050457776e-05,
+      "wall_s": 0.9486903329379857,
+      "workers": 12,
+      "n_images": 3669
+    }
+  },
+  "family_time_per_image_s": {
+    "colour": 0.0004505790265587469,
+    "lbp": 0.00020051083294674753,
+    "glcm": 0.00046836985973641276,
+    "hog": 0.00017373652663081883,
+    "hog_pooled": 0.00023131361308818062
+  },
+  "peak_rss_mb_main": 224.015625
+}

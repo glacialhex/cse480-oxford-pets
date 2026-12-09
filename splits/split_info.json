@@ -1,0 +1,10 @@
+{
+  "sizes": {
+    "train": 2944,
+    "val": 736,
+    "test": 3669
+  },
+  "seed": 42,
+  "val_fraction": 0.2,
+  "image_cache_seconds": 4.2
+}

@@ -1,0 +1,10 @@
+{
+  "chosen": {
+    "resolution": 64,
+    "filter": "none",
+    "contrast": "none",
+    "normalise": true
+  },
+  "label": "64px, filter=none, contrast=none, norm=on",
+  "description": "resize to 64x64 (area); no filter; no contrast change; per-image intensity normalisation (mean 128, std 48)"
+}

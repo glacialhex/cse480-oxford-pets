@@ -1,0 +1,39 @@
+@page {
+  size: A4;
+  margin: 15mm 14mm 17mm 14mm;
+  @bottom-center { content: counter(page); font-size: 8.5pt; color: #777; }
+}
+html { font-size: 9.4pt; }
+body {
+  font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  line-height: 1.42; color: #1b1b1b; max-width: none; margin: 0; padding: 0; background: white;
+  counter-reset: fig;
+  hyphens: auto;
+}
+header#title-block-header { margin: 0 0 6px; text-align: left; }
+h1.title { font-size: 19pt; margin: 0; border: none; color: #1d4f8c; }
+p.subtitle { font-size: 12pt; margin: 2px 0 6px; color: #333; }
+.cover-meta { font-size: 8.5pt; color: #555; border-bottom: 1px solid #ccc; padding-bottom: 6px; margin-bottom: 4px; }
+h1 { font-size: 14.5pt; color: #1d4f8c; border-bottom: 1.4px solid #2f6db3; padding-bottom: 2px;
+     margin: 0 0 8px; break-before: page; }
+h1#summary { break-before: avoid; margin-top: 10px; }
+h2 { font-size: 11.5pt; color: #1d4f8c; margin: 14px 0 5px; break-after: avoid; }
+p { margin: 4px 0 6px; text-align: justify; }
+ul { margin: 4px 0 6px; padding-left: 18px; }
+li { margin: 2px 0; text-align: justify; }
+p:has(+ table) { break-after: avoid; }  /* a table's lead-in line stays with the table */
+table { border-collapse: collapse; font-size: 7.6pt; margin: 6px 0 4px; width: 100%; break-inside: avoid; }
+th, td { border-bottom: 0.5px solid #cfcfcf; padding: 2px 4px; vertical-align: top; }
+th { background: #eaf1fa; border-bottom: 1px solid #8aa9d0; font-weight: 600; }
+tr:nth-child(even) td { background: #fafbfd; }
+figure { margin: 8px 0 6px; text-align: center; break-inside: avoid; counter-increment: fig; }
+figure img { max-width: 100%; max-height: 228mm; }
+figcaption { font-size: 8.2pt; color: #444; margin-top: 2px; text-align: center; }
+figcaption::before { content: "Figure " counter(fig) ". "; font-weight: 600; color: #1b1b1b; }
+code { font-size: 8.2pt; font-family: Menlo, Consolas, monospace; background: #f3f3f3; padding: 0 2px; border-radius: 2px; }
+pre { font-size: 7.2pt; line-height: 1.3; background: #f6f7f9; border: 0.5px solid #ddd; padding: 6px 8px;
+      break-inside: avoid; white-space: pre-wrap; }
+pre code { background: none; padding: 0; }
+em { color: #333; }
+.todo { border: 1px solid #e08a2c; background: #fff6ea; padding: 6px 8px; margin: 6px 0; }
+a { color: #1d4f8c; text-decoration: none; }

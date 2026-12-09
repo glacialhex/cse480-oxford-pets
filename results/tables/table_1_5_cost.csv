@@ -1,0 +1,28 @@
+component,item,time_ms_per_image,hardware,total_s,storage_mb,peak_memory_mb,model_mb,chosen
+extraction,handcrafted: colour,0.4505790265587469,Apple M4 Pro (1 core),,,,,
+extraction,handcrafted: lbp,0.20051083294674754,Apple M4 Pro (1 core),,,,,
+extraction,handcrafted: glcm,0.46836985973641276,Apple M4 Pro (1 core),,,,,
+extraction,handcrafted: hog,0.17373652663081884,Apple M4 Pro (1 core),,,,,
+extraction,handcrafted: hog_pooled,0.23131361308818063,Apple M4 Pro (1 core),,,,,
+extraction,handcrafted (preprocessing + 5 families),1.8566776405076826,Apple M4 Pro (time: 1 core; total: 12 processes),2.27934387489222,22.091323852539062,224.015625,,
+extraction,"backbone (Swin-T, frozen)",3.862941725101116,Apple GPU via PyTorch mps (batch 64),28.388758737768104,21.5306396484375,1067.0625,104.9780044555664,
+extraction,"backbone (Swin-T) on CPU, for comparison only",9.741961750478367,"Apple M4 Pro, 14 cores, 24.0 GB RAM (PyTorch CPU, 14 threads)",,,,,
+extraction,BoVW: SIFT + word assignment,4.138560084111795,Apple M4 Pro (1 core),30.414278058137583,2.8527374267578125,2498.890625,,
+vocabulary,"BoVW k-means, 100 words (539220 descriptors)",,Apple M4 Pro (1 core),23.918828750029206,,,,True
+vocabulary,"BoVW k-means, 200 words (539220 descriptors)",,Apple M4 Pro (1 core),60.02723320899531,,,,False
+vocabulary,"BoVW k-means, 500 words (539220 descriptors)",,Apple M4 Pro (1 core),128.1985935838893,,,,False
+extraction,ALL (sum of the three),9.858179449720593,mixed,,46.425018310546875,,,
+mRMR,k = 20,,"Apple M4 Pro, 14 cores, 24.0 GB RAM",3.4194913748651743,,42.28448677062988,,False
+mRMR,k = 50,,"Apple M4 Pro, 14 cores, 24.0 GB RAM",5.591838290914893,,40.41286563873291,,False
+mRMR,k = 100,,"Apple M4 Pro, 14 cores, 24.0 GB RAM",9.314429958118126,,40.50137233734131,,True
+K-NN prediction (ALL),"K = 1, euclidean",0.023422270517229386,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,123.51353454589844,,False
+K-NN prediction (ALL),"K = 3, euclidean",0.02548001635738689,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,123.55162048339844,,False
+K-NN prediction (ALL),"K = 5, euclidean",0.03970369162625107,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,123.58970642089844,,False
+K-NN prediction (ALL),"K = 9, euclidean",0.03983559777818458,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,123.66587829589844,,False
+K-NN prediction (ALL),"K = 15, euclidean",0.03966162899893749,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,123.78013610839844,,False
+K-NN prediction (ALL),"K = 1, cosine",0.025516699837601704,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,136.40572357177734,,False
+K-NN prediction (ALL),"K = 3, cosine",0.027111809923435034,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,136.44403839111328,,False
+K-NN prediction (ALL),"K = 5, cosine",0.04011430017113605,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,136.48189544677734,,False
+K-NN prediction (ALL),"K = 9, cosine",0.03981821867890413,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,136.55806732177734,,True
+K-NN prediction (ALL),"K = 15, cosine",0.040550101877433124,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,136.67232513427734,,False
+K-NN prediction (mRMR),"k = 100 features, K = 9, cosine",0.016911684803705175,"Apple M4 Pro, 14 cores, 24.0 GB RAM",,,,,True
