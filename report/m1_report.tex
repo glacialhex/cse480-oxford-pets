@@ -1,0 +1,890 @@
+% Milestone 1 report, IEEE conference layout (IEEEtran), compiled with Tectonic (XeLaTeX).
+% src/m1_13_report.py fills every double-brace placeholder from results/ and features/, writes report/m1_report.tex
+% and compiles it to report/m1_report.pdf. Edit this file, never the generated m1_report.tex.
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmathfont{texgyretermes-math.otf}
+\setmonofont{lmmono10-regular.otf}[Scale=0.88]
+\usepackage{newunicodechar}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{‖}{\ensuremath{\Vert}}
+\newunicodechar{≈}{\ensuremath{\approx}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{σ}{\ensuremath{\sigma}}
+\newunicodechar{≤}{\ensuremath{\leq}}
+\newunicodechar{≥}{\ensuremath{\geq}}
+
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{makecell}
+\usepackage{fancyhdr}
+\usepackage{stfloats}  % wide figures and tables may also go at the bottom of a page
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-}
+\usepackage[hidelinks, pdftitle={CSE480 Machine Vision, Milestone 1: Features and nearest-neighbour classification on Oxford-IIIT Pet}, pdfauthor={Youssef Mohammed Mahmoud Helmy Ismail (20p7954)},
+  pdfsubject={CSE480 Machine Vision}, pdfkeywords={Oxford-IIIT Pet, K-NN, mRMR, Swin Transformer}]{hyperref}
+
+\graphicspath{{../results/figures/}{assets/}}
+\renewcommand{\cellalign}{rb}
+\renewcommand{\theadalign}{rb}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% The five tables the project description asks for keep its numbers (1.1 to 1.5);
+% every other table is numbered I, II, ... as usual in IEEE papers.
+\newcommand{\spectable}[1]{\renewcommand{\thetable}{#1}\renewcommand{\theHtable}{spec.#1}\addtocounter{table}{-1}}
+\newenvironment{tablenote}{\par\vspace{3pt}\begin{minipage}{\linewidth}\footnotesize\raggedright}{\end{minipage}}
+\newcommand{\runin}[1]{\textit{#1.}\ }
+
+% Fuller float areas: the report has more figures and tables than a typical paper.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{dblbotnumber}{2}
+\renewcommand{\bottomfraction}{0.6}
+
+% Running header: UEL logo, course and student, ASU Engineering logo.
+\fancypagestyle{running}{%
+  \fancyhf{}%
+  \fancyhead[L]{\raisebox{-0.25\height}{\includegraphics[height=7mm]{uel-logo.png}}}%
+  \fancyhead[C]{\footnotesize CSE480 Machine Vision · Milestone 1\\ Youssef Mohammed Mahmoud Helmy Ismail | 20p7954}%
+  \fancyhead[R]{\raisebox{-0.25\height}{\includegraphics[height=7mm]{asu-eng-logo.png}}}%
+  \fancyfoot[C]{\footnotesize\thepage}%
+  \renewcommand{\headrulewidth}{0.4pt}}
+\setlength{\headheight}{24pt}
+
+\begin{document}
+
+% ------------------------------------------------------------------ cover page
+\onecolumn
+\thispagestyle{empty}
+\begin{center}
+\includegraphics[height=32mm]{uel-logo.png}\hfill\includegraphics[height=32mm]{asu-eng-logo.png}\par
+\vspace{22mm}
+{\large Ain Shams University · Faculty of Engineering\\ Mechatronics Engineering Department\par}
+\vspace{16mm}
+{\Large\bfseries CSE480: Machine Vision\par}
+\vspace{4mm}
+{\large Project report · Milestone 1\par}
+\vspace{14mm}
+{\LARGE\bfseries Features and Nearest-Neighbour Classification\\[2mm] on Oxford-IIIT Pet\par}
+\vspace{24mm}
+{\large
+\begin{tabular}{@{}r@{\hspace{6mm}}l@{}}
+Student & Youssef Mohammed Mahmoud Helmy Ismail\\[1.5mm]
+ID & 20p7954\\[1.5mm]
+Semester & Fall 2026\\[1.5mm]
+Date & 10 December 2026\\[1.5mm]
+Repository & \url{https://github.com/glacialhex/cse480-oxford-pets}, tag \texttt{m1-final}
+\end{tabular}\par}
+\end{center}
+\twocolumn
+
+% ------------------------------------------------------------------ IEEE title block
+\title{Features and Nearest-Neighbour Classification\\ on Oxford-IIIT Pet}
+\author{\IEEEauthorblockN{Youssef Mohammed Mahmoud Helmy Ismail}
+\IEEEauthorblockA{\textit{Mechatronics Engineering Department, Faculty of Engineering}\\
+\textit{Ain Shams University}, Cairo, Egypt\\
+Student ID 20p7954 · CSE480 Machine Vision, Milestone 1}}
+\maketitle
+\thispagestyle{running}
+\pagestyle{running}
+
+\begin{abstract}
+We classify the 37 cat and dog breeds of Oxford-IIIT Pet with three feature extractors: handcrafted colour, texture
+and gradient descriptors written from scratch, a frozen ImageNet Swin-Tiny transformer, and a SIFT bag of visual
+words. mRMR selects features, and 1-NN and K-NN classifiers written in NumPy classify them. Every setting is chosen on
+a validation split made of contiguous blocks of image numbers, which avoids a near-duplicate leak that a random split
+creates, and each chosen setting is evaluated once on the official test set. The frozen transformer with a cosine K-NN
+reaches 90.2\% test accuracy, against 12.0\% for all handcrafted descriptors together and
+8.7\% for the bag of visual words. Concatenating all features lowers accuracy to 85.1\%; mRMR keeps
+only transformer dimensions and reaches 89.0\% with 100 features. Preprocessing changes moved handcrafted
+accuracy by at most 1.8 points.
+\end{abstract}
+
+\begin{IEEEkeywords}
+fine-grained classification, Oxford-IIIT Pet, handcrafted descriptors, Swin Transformer, bag of visual words,
+mRMR, k-nearest neighbours
+\end{IEEEkeywords}
+
+% ==================================================================
+\section{Summary}
+
+We classify the 37 breeds of Oxford-IIIT Pet \cite{parkhi2012cats} with three feature extractors (handcrafted
+descriptors, a frozen Swin-Tiny transformer \cite{liu2021swin}, and a SIFT bag of visual words \cite{lowe2004sift,
+sivic2003video}), mRMR feature selection \cite{peng2005mrmr}, and 1-NN / K-NN classifiers \cite{cover1967nn} written
+from scratch in NumPy \cite{harris2020numpy}. All settings were chosen on VAL, and each chosen setting was evaluated
+once on TEST at the end. Table~\ref{tab:summary} gives the main numbers.
+
+\begin{table}[!h]
+\caption{Main results on TEST (chance level 2.7\%, 1/37)}
+\label{tab:summary}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrlrr@{}}
+\toprule
+ & \thead{features} & \thead{1-NN\\acc} & \thead[lb]{tuned\\K-NN} & \thead{K-NN\\acc} & \thead{K-NN\\macro-F1}\\
+\midrule
+All handcrafted\textsuperscript{a} & 788 & 9.3\% & K = 15, cosine & 12.0\% & 11.4\%\\
+Backbone (Swin-T) & 768 & 88.0\% & K = 15, cosine & \textbf{90.2\%} & \textbf{89.9\%}\\
+BoVW (100 words) & 100 & 5.6\% & K = 9, cosine & 8.7\% & 8.2\%\\
+ALL\textsuperscript{b} & 1,656 & 80.8\% & K = 9, cosine & 85.1\% & 84.7\%\\
+ALL + mRMR & 100 & – & K = 9, cosine & 89.0\% & 88.7\%\\
+\bottomrule
+\end{tabular}
+\begin{tablenote}
+\textsuperscript{a}Colour + LBP + GLCM + HOG + pooled HOG. \textsuperscript{b}The three methods concatenated.
+\end{tablenote}
+\end{table}
+
+\runin{Main finding} A frozen ImageNet transformer is far stronger than anything handcrafted. Its 768-d vector with a
+tuned K-NN reaches \textbf{90.2\% TEST accuracy}. The best handcrafted combination reaches
+12.0\% and BoVW 8.7\%. Adding the weak handcrafted and BoVW columns to the backbone
+\emph{hurts} (ALL: 85.1\%), because after standardisation every column gets the same weight in the distance,
+so 888 mostly uninformative columns blur the neighbourhoods. mRMR on ALL selects only backbone columns, and
+100 of them recover most of that loss (89.0\%). Cosine distance beats Euclidean for every strong feature
+set. Preprocessing changes moved 1-NN VAL accuracy of the handcrafted features by at most 1.8 points, about
+1.5 standard errors. A methodological finding also shaped every number here: a random per-image TRAIN/VAL split leaks
+near-duplicate photos into VAL. We therefore take VAL as a contiguous block of image numbers per breed, the same way the
+official test set is separated.
+
+\runin{Main costs} Handcrafted features cost 1.9 ms per image on one CPU core, the backbone 3.9 ms per
+image on the laptop GPU, and BoVW 4.1 ms per image. K-NN prediction on ALL costs about 0.04 ms per image.
+
+% ==================================================================
+\section{Data and splits}
+
+\runin{Dataset} Oxford-IIIT Pet \cite{parkhi2012cats}: 7,349 colour images of 37 breeds (12 cat, 25 dog), about 200 per
+breed, at varying sizes, downloaded from the official site. Each image has a breed label and a trimap mask; Milestone 1
+uses only the labels. Labels 0–36 follow the official class ids (alphabetical, so cat and dog breeds interleave).
+
+\runin{Splits} The official \path{trainval} list (3,680 images) is split into TRAIN and VAL. The official
+\path{test} list is TEST (Table~\ref{tab:splits}).
+
+\begin{table}[!tbp]
+\caption{Splits}
+\label{tab:splits}
+\centering\footnotesize
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+split & source & images & \thead[rb]{per breed\\(min–max)} & index file \\
+\midrule
+TRAIN & official trainval & 2,944 & 74–80 & \texttt{splits/train.csv} \\
+VAL & official trainval & 736 & 19–20 & \texttt{splits/val.csv} \\
+TEST & official test & 3,669 & 88–100 & \texttt{splits/test.csv} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!tbp]
+\caption{Split check: random versus contiguous VAL}
+\label{tab:splitcheck}
+\centering\footnotesize
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ &  & \multicolumn{2}{c}{1-NN accuracy (\%)} & \multicolumn{2}{c}{near-duplicate share (\%)} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+features & VAL split & VAL & TEST & VAL & TEST \\
+\midrule
+Colour & contiguous block (used) & 8.4 & 5.9 & 0.1 & 0.1 \\
+Colour & random per image & 11.7 & 5.9 & 4.1 & 0.2 \\
+All handcrafted & contiguous block (used) & 11.5 & 9.3 & 1.0 & 0.1 \\
+All handcrafted & random per image & 14.1 & 9.2 & 4.6 & 0.1 \\
+Backbone (Swin-T) & contiguous block (used) & 87.1 & 88.0 & 2.3 & 0.9 \\
+Backbone (Swin-T) & random per image & 89.7 & 87.8 & 15.9 & 0.8 \\
+\bottomrule
+\end{tabular}
+\begin{tablenote}
+Near-duplicate share: fraction of images whose 1-NN in TRAIN is the same breed with an image number at most 3 away.
+\end{tablenote}
+\end{table*}
+
+VAL takes 19–20 images per breed (20\%). The split is stratified by breed. For each breed, VAL is
+\textbf{one contiguous block of image numbers} with a random start and seed 42, not a random set of images. The
+reason is Table~\ref{tab:splitcheck}. Consecutive image numbers of a breed are often the same animal photographed in one
+session. The official trainval/test split keeps such runs together: for example, the Abyssinian test images are numbers
+2–9, 20–99 and 201–232. A random per-image VAL puts near-duplicates of VAL images into TRAIN. We measured this as the
+share of images whose 1-NN in TRAIN is the same breed with an image number at most 3 away. Under a random split this
+share is 15.9\% of VAL images with backbone features, against 0.8\% for TEST. VAL then
+overestimates accuracy, especially for colour features, which match same-session photos easily: colour 1-NN VAL
+11.7\% against TEST 5.9\%. With contiguous blocks the near-duplicate share drops to
+2.3\% and VAL tracks TEST far better. We found the problem in a first run with a random split, when VAL
+accuracies were far above TEST, and redid every step with the contiguous split. That first look at TEST is the only time
+TEST influenced a decision. The change of split stands without TEST: it rests on the block structure of the official
+split and on the near-duplicate share between TRAIN and VAL, the first share column of Table~\ref{tab:splitcheck}. No
+model setting was revisited after that look.
+
+\runin{Index files} \path|splits/{train,val,test}.csv| list \texttt{row, image\_id, label, species, breed}. Every feature
+matrix in \path{features/} has its rows in exactly this order, and every script loads data through these files, so
+Milestone 2 will reuse the same splits. \path{splits/split_info.json} stores the sizes and the seed, and
+\path{results/tables/split_class_counts.csv} the per-breed counts.
+
+% ==================================================================
+\section{Methods}
+
+% Wide figures and tables can appear at the earliest on the page after the one where they are
+% defined, so each is defined about a page before the text that discusses it.
+
+\begin{table*}[!tbp]
+\caption{Handcrafted descriptor families (at the chosen 64 px resolution)}
+\label{tab:descriptors}
+\centering\footnotesize
+\begin{tabular}{@{}L{17mm}L{38mm}L{108mm}r@{}}
+\toprule
+family & what & settings and why & dims\\
+\midrule
+A colour & mean, std, skewness, excess kurtosis of R, G, B, H, S, V & 6 channels × 4 moments; HSV adds hue and saturation, which separate coat colours better than RGB & 24\\
+ & per-channel RGB histogram & 16 bins per channel: 256 bins would be sparse at 64×64 = 4,096 pixels & 48\\
+ & hue histogram & 18 bins of 20° of true hue & 18\\
+\midrule
+B texture & rotation-invariant uniform LBP (riu2) & $P = 8$, $R = 1$, bilinear interpolation; 10 codes; histogram of the whole image + 4×4 grid of cells. $R = 1$ captures fur texture at 64 px; riu2 keeps 10 instead of 256 bins; the grid adds coarse layout & 170\\
+ & GLCM statistics & grey quantised to 16 levels; distances 1, 2, 4 px; angles 0°, 45°, 90°, 135°; symmetric and normalised; contrast, homogeneity, energy, correlation, entropy. 16 levels keep the 16×16 matrix well populated & 60\\
+\midrule
+C gradients & HOG & $[-1, 0, 1]$ gradients on greyscale, 9 unsigned bins over 0–180° with linear vote splitting, 16×16 px cells, 2×2-cell blocks with stride 1, L2-Hys block normalisation. At 64 px: 4×4 cells → 3×3 blocks & 324\\
+ & pooled HOG & each cell's normalised histogram averaged over the blocks containing it, then average-pooled over a 4×4 grid & 144\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!tbp]
+\centering
+\begin{minipage}{0.92\textwidth}
+\footnotesize
+\begin{verbatim}
+{
+  "schema":       {description, fields},          # this description, machine-readable
+  "dataset":      "Oxford-IIIT Pet (37 breeds)",
+  "class_names":  [37 breed names, index = label],
+  "files":        {"<method>_<split>": {"shape": [rows, cols], "dtype": "float32"}},
+  "label_files":  {"<split>": "y_<split>.npy"},
+  "row_order":    {"<split>": "splits/<split>.csv"},
+  "families":     {"<family>": {"method", "all_columns": [start, end), "handcrafted_columns"?}},
+  "n_features":   {"handcrafted", "backbone", "bovw", "all"},
+  "features": [                                   # one entry per column of ALL, in order
+    {"index":        int,   # column in all_<split>.npy
+     "name":         str,   # e.g. "glcm.d2.a45.entropy", "hog.block_r1c2.cell01.bin4", "backbone.swin_t.dim017"
+     "method":       "handcrafted" | "backbone" | "bovw",
+     "family":       "colour" | "lbp" | "glcm" | "hog" | "hog_pooled" | "backbone" | "bovw",
+     "method_index": int,   # column in <method>_<split>.npy
+     "computation":  str,   # exact definition, e.g. "GLCM entropy = -sum P log2 P for offset distance 2 px at 45 deg; ..."
+     "preprocessing": str,  # e.g. "resize to 64x64 (area); no filter; ...; per-image intensity normalisation ..."
+     "resolution":   str}   # "64x64" for handcrafted, "224x224" for backbone and BoVW
+  ]
+}
+\end{verbatim}
+\end{minipage}
+\caption{Schema of \texttt{features/feature\_dictionary.json}.}
+\label{fig:schema}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_1_6_swin_t_architecture.png}
+\caption{Frozen Swin-T feature extractor. Per-block parameter counts are measured on the loaded model.}
+\label{fig:swin}
+\end{figure*}
+
+\subsection{Preprocessing (implemented from scratch)}
+
+All filters, histograms and contrast operations are our own NumPy code (\path{src/pets/preprocess.py}). Libraries are
+used only for decoding, resizing (\path{cv2.resize}, area interpolation) and colour conversion to greyscale and HSV
+(\path{cv2.cvtColor}) \cite{opencv}, which the description allows. The unit tests check each step against OpenCV.
+
+\begin{itemize}
+\item \runin{Filtering} Mean filter (3×3 box) and Gaussian filter ($\sigma = 1$, 7×7 kernel built from the formula).
+Both are separable correlations computed as sums of shifted copies of a reflect-padded image. The median filter (3×3)
+takes the median over a sliding-window view of the padded image.
+\item \runin{Contrast} Histogram equalisation maps each level $v$ through the normalised cumulative histogram,
+$(\mathrm{cdf}(v) - \mathrm{cdf}_{\min})\cdot 255/(N - \mathrm{cdf}_{\min})$ for $N$ pixels. Contrast stretching maps the
+2nd–98th percentile range (read from the cumulative histogram) linearly to 0–255. Both act on the V channel of HSV so hue
+is unchanged. The histogram is our own code: values are mapped to bin indices, then counted.
+\item \runin{Normalisation} Per-image intensity normalisation applies one gain and offset to all three channels so the
+image has mean 128 and standard deviation 48. Colour ratios are kept.
+\item \runin{Resizing} Every image is squashed (aspect ratio not kept) to 128×128, 96×96 or 64×64.
+\end{itemize}
+
+The pipeline order is resize → filter → contrast → normalise. The preprocessing study (Table~1.1) changes one step at a
+time and keeps everything else fixed: all handcrafted features, and 1-NN with Euclidean distance on TRAIN-standardised
+features. The stages run in the order resolution → filter → contrast → normalisation, and each starts from the best
+setting found so far. The option with the highest VAL accuracy is kept; ties go to the simpler option.
+\textbf{Chosen:} resize to 64x64 (area); no filter; no contrast change; per-image intensity normalisation (mean 128, std 48).
+
+\subsection{Method 1: handcrafted descriptors (from scratch)}
+
+Each family is a separate, unit-tested function that takes an image and returns a vector
+(\path{src/pets/descriptors.py}). No ready-made descriptor function is used; scikit-image appears only in the tests, as
+a reference. Table~\ref{tab:descriptors} lists the families: colour moments and histograms, rotation-invariant uniform
+LBP \cite{ojala2002lbp}, GLCM statistics \cite{haralick1973textural} and HOG \cite{dalal2005hog}.
+
+The HOG cell size is fixed in pixels, so the HOG length depends on the resolution: 1,764 at 128 px, 900 at 96 px and
+324 at 64 px. Table~1.1 shows that this matters.
+
+\subsection{Method 2: frozen pretrained transformer}
+
+We use \path{torchvision.models.swin_t} \cite{liu2021swin, paszke2019pytorch} with weights \texttt{Swin\_T\_Weights.IMAGENET1K\_V1}
+(ImageNet-1K \cite{deng2009imagenet} top-1 81.5\%, file \path{swin_t-704ceda3.pth}). Images are resized to
+224×224, scaled to $[0, 1]$ and normalised with the ImageNet mean (0.485, 0.456, 0.406) and std (0.229, 0.224, 0.225).
+The torchvision weights were trained with these statistics, which we checked. The classification head is replaced by
+the identity, so the output is the 768-d vector after the final LayerNorm and global average pooling: one vector per
+image. The network runs once in eval mode with no gradients on the Apple GPU (PyTorch MPS, batch 64), and the vectors
+are cached (\path{features/backbone_*.npy}). There is no training or fine-tuning.
+
+\subsection{Method 3: bag of visual words}
+
+OpenCV SIFT \cite{lowe2004sift} (default parameters) detects keypoints and computes 128-d descriptors on the greyscale
+224×224 image, on average 315 keypoints per image (every image had at least one). From TRAIN only, at most 200 random
+descriptors per image are sampled (539,220 descriptors), and k-means \cite{lloyd1982kmeans} (scikit-learn
+\cite{pedregosa2011sklearn}, one initialisation, seed 42) builds a vocabulary for each size in $\{100, 200,
+500\}$. k-means runs on a single thread: with several threads, scikit-learn adds the per-thread partial sums in a
+varying order, so the vocabulary changes slightly from run to run. Each descriptor of an image is assigned to its
+nearest word (Euclidean, our NumPy code), and the word counts are L1-normalised \cite{sivic2003video}. The vocabulary
+size is chosen on VAL with 1-NN (Table~\ref{tab:bovw}).
+
+\begin{table}[!tbp]
+\caption{BoVW vocabulary size (1-NN, VAL)}
+\label{tab:bovw}
+\centering\footnotesize
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+\thead[rb]{vocabulary\\size} & \thead[rb]{1-NN\\VAL acc} & \thead[rb]{k-means\\fit (s)} & \thead[rb]{assignment\\(ms / image)} & chosen \\
+\midrule
+100 & 8.2\% & 23.9 & 0.11 & \textbf{yes} \\
+200 & 6.9\% & 60.0 & 0.17 &  \\
+500 & 5.8\% & 128.2 & 0.39 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{100 words} were chosen. Larger vocabularies spread the about 300 descriptors of an image over more bins,
+which gives sparser, noisier histograms. Standardising each bin then amplifies the rare words.
+
+\subsection{Feature matrices and feature dictionary}
+
+\path{features/} holds float32 matrices (images × features) for each method and for ALL, in TRAIN, VAL and TEST:
+\path{handcrafted_*.npy} (788 columns), \path{backbone_*.npy} (768), \path{bovw_*.npy}
+(100), and \path{all_*.npy} (1,656 = the three concatenated in that order). Labels are in \path{y_*.npy}.
+The rows follow \path{splits/*.csv}. The nine feature sets of Table~1.2 are column ranges of these matrices.
+
+\path{features/feature_dictionary.json} describes every column; Fig.~\ref{fig:schema} gives its schema. Extraction times
+per image are recorded in \path{results/logs/*_cost.json} and summarised in Table~1.5.
+
+\subsection{mRMR feature selection}
+
+We use the \path{mrmr_selection} package \cite{mazzanti_mrmr}, version 0.2.8, function \path{mrmr_classif}
+with its defaults. We read these from the installed source:
+
+\begin{itemize}
+\item \runin{Relevance} The ANOVA F-statistic $F(f)$ between each feature $f$ and the breed label (scikit-learn
+\path{f_classif}).
+\item \runin{Redundancy} The absolute Pearson correlation $\lvert\rho(f, s)\rvert$ between a candidate and each
+already-selected feature $s$, floored at 0.001.
+\item \runin{Combination} A \textbf{ratio}, relevance / mean redundancy (the ``FCQ'' variant \cite{zhao2019mrmr}), not a
+difference:
+\begin{equation}
+\mathrm{score}(f) = \frac{F(f)}{\frac{1}{\lvert S\rvert}\sum_{s \in S} \max\bigl(\lvert\rho(f, s)\rvert, 0.001\bigr)},
+\end{equation}
+where $S$ is the set already selected (the denominator is 1 while $S$ is empty).
+\end{itemize}
+
+At each step the feature with the highest score is added greedily. The selector is fitted on TRAIN only, on ALL, once
+for each $k \in \{20, 50, 100\}$. Each run is timed on its own, in a single process (\path{n_jobs=1}), which was faster
+than the parallel default and gives the same selection. The selected columns keep their original values and go to the
+K-NN setting chosen for ALL in Table~1.3. $k$ is chosen on VAL.
+
+\subsection{Nearest-neighbour classifiers (from scratch)}
+
+\path{src/pets/knn.py} uses NumPy only. Every feature is standardised with TRAIN mean and standard deviation; a constant
+column gets std 1. Distances are computed for a chunk of 512 queries against all TRAIN rows at once with matrix products:
+\begin{align}
+d_{\mathrm{euc}}(q, x) &= \sqrt{\lVert q\rVert^2 + \lVert x\rVert^2 - 2\,q^{\top}x},\\
+d_{\cos}(q, x) &= 1 - \frac{q^{\top}x}{\lVert q\rVert\,\lVert x\rVert}.
+\end{align}
+There is no loop over pairs. The $k$ nearest neighbours are found with \path{argpartition}, then sorted by distance.
+\textbf{1-NN} \cite{cover1967nn} returns the label of the closest TRAIN image under Euclidean distance. \textbf{K-NN}
+takes a uniform majority vote of the $K$ nearest. A tie is broken by the nearest neighbour whose class is among the tied
+classes. The grid $K \in \{3, 5, 9, 15\}$ × \{Euclidean, cosine\} is searched on VAL separately for each feature set;
+ties go to the smaller $K$ and then Euclidean. The chosen setting is evaluated once on TEST. Accuracy, macro-F1 (the
+unweighted mean of per-class F1) and the confusion matrix are computed in NumPy (\path{src/pets/metrics.py}). Tests
+compare the classifier with scikit-learn's brute-force K-NN and the metrics with \path{sklearn.metrics}.
+
+% ==================================================================
+\section{Network architectures}
+
+Milestone 1 uses one network, the frozen Swin-Tiny backbone of Method 2 (Fig.~\ref{fig:swin}, Table~\ref{tab:swin}).
+
+\begin{table}[!tbp]
+\caption{Swin-T as used: sizes, parameters, status}
+\label{tab:swin}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{32mm}L{21mm}rl@{}}
+\toprule
+part & input → output & parameters & status\\
+\midrule
+Patch partition (4×4) + linear embedding + LayerNorm & 3×224×224 → 56×56×96 & 4,896 & frozen\\
+Stage 1: 2 Swin blocks (3 heads, 7×7 windows) & 56×56×96 → 56×56×96 & 224,694 & frozen\\
+Patch merging + Stage 2: 2 blocks (6 heads) & → 28×28×192 & 966,252 & frozen\\
+Patch merging + Stage 3: 6 blocks (12 heads) & → 14×14×384 & 10,955,400 & frozen\\
+Patch merging + Stage 4: 2 blocks (24 heads) & → 7×7×768 & 15,366,576 & frozen\\
+Final LayerNorm + global average pooling + flatten & 7×7×768 → 768 & 1,536 & frozen\\
+Classification head (Linear 768 → 1000) & – & (769,000) & \textbf{removed}\\
+\midrule
+\textbf{Total used} & 3×224×224 → 768 & \textbf{27,519,354} & \\
+\bottomrule
+\end{tabular}
+\begin{tablenote}
+Frozen: pretrained on ImageNet-1K and not updated. Nothing is trained, fine-tuned or new, and no head is attached: the
+head is replaced by the identity.
+\end{tablenote}
+\end{table}
+
+Each Swin block applies LayerNorm, multi-head self-attention inside 7×7 windows (alternating regular and shifted
+windows, so information flows between windows), LayerNorm and a two-layer MLP, with residual connections. Patch merging
+concatenates 2×2 neighbouring tokens and projects them, which halves the resolution and doubles the channels, giving a
+CNN-like feature pyramid. The 768-d output is the input of the K-NN; no layer is attached on top.
+
+% ==================================================================
+\section{Protocol}
+
+\begin{table*}[!tbp]
+\spectable{1.1}
+\caption{Preprocessing: one change at a time (all handcrafted features, 1-NN, VAL)}
+\label{tab:1_1}
+\centering\footnotesize
+\begin{tabular}{@{}llrrrrrrrrl@{}}
+\toprule
+ &  & \multicolumn{6}{c}{1-NN VAL accuracy (\%)} &  &  &  \\
+\cmidrule(lr){3-8}
+stage & change (vs. current best) & \thead[rb]{all\\handcrafted} & colour & LBP & GLCM & HOG & \thead[rb]{pooled\\HOG} & features & \thead[rb]{time / image\\(ms)} & kept \\
+\midrule
+resolution & resolution=128 & 9.6 & 9.4 & 10.7 & 8.3 & 7.5 & 8.4 & 2,228 & 4.87 &  \\
+resolution & resolution=96 & 10.7 & 9.4 & 10.1 & 4.9 & 7.9 & 8.2 & 1,364 & 3.14 &  \\
+resolution & resolution=64 & 11.3 & 9.0 & 7.7 & 5.7 & 8.0 & 7.5 & 788 & 1.82 & \textbf{yes} \\
+filter & filter=mean & 10.3 & 8.6 & 6.5 & 5.4 & 7.6 & 7.2 & 788 & 1.92 &  \\
+filter & filter=gaussian & 10.2 & 8.4 & 6.5 & 5.8 & 7.3 & 6.9 & 788 & 1.92 &  \\
+filter & filter=median & 9.5 & 9.0 & 8.4 & 5.8 & 7.7 & 7.3 & 788 & 2.49 &  \\
+contrast & contrast=histeq & 11.3 & 7.3 & 9.4 & 6.1 & 6.8 & 8.2 & 788 & 1.86 &  \\
+contrast & contrast=stretch & 10.2 & 9.6 & 9.0 & 6.4 & 8.8 & 7.5 & 788 & 1.87 &  \\
+normalisation & normalisation=on & 11.5 & 8.4 & 8.3 & 5.0 & 8.2 & 7.3 & 788 & 1.87 & \textbf{yes} \\
+\bottomrule
+\end{tabular}
+\begin{tablenote}
+Accuracy columns give the 1-NN VAL accuracy of all handcrafted features together and of each family alone, to show
+which features a step affects. Time is single-core preprocessing plus extraction per image.
+\end{tablenote}
+\end{table*}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.72\textwidth]{fig_1_1a_preprocessing_examples.png}
+\caption{Example images and their R, G, B and grey histograms before (left column) and after each preprocessing step,
+at 64 px.}
+\label{fig:pre_examples}
+\end{figure*}
+
+\begin{itemize}
+\item \runin{What was fitted on which split} TRAIN only: the TRAIN-statistics standardisation inside every K-NN, the
+BoVW vocabularies (k-means on TRAIN descriptors), mRMR, and the K-NN reference set. VAL only: every decision (the
+preprocessing configuration, the vocabulary size, $K$ and the distance per feature set, and the mRMR $k$). TEST: one
+final evaluation of the settings fixed on VAL (\path{src/m1_09_evaluate_test.py}, the only script that reads TEST labels
+for evaluation). Table~1.4 reports TEST for all three $k$ as the description asks, but $k$ was chosen from VAL alone.
+The split check (Table~\ref{tab:splitcheck}) reads TEST only to measure near-duplicates, and no setting depends on it.
+\item \runin{Seeds and repeatability} One seed, 42, for the VAL block positions, the descriptor subsample and
+k-means. The backbone has no randomness at inference. With k-means on one thread, rerunning \path{run_m1.sh} gives the
+same numbers in every table; only the measured times change.
+\item \runin{Hardware} Apple M4 Pro (14 cores, 24 GB unified memory), macOS, integrated GPU via PyTorch MPS. Handcrafted extraction ran in 12 worker processes, but its per-image
+time is measured on one core. The backbone ran on the integrated Apple GPU through PyTorch MPS. Software: Python
+3.12.14, PyTorch 2.15.0, NumPy, OpenCV, scikit-learn, mrmr\_selection 0.2.8. Exact versions are in
+\path{requirements.txt}.
+\item \runin{Time budget} The whole Milestone 1 pipeline (\path{run_m1.sh}, from decoded images to all tables and
+figures) runs in about 7 minutes (411 s) on this machine, excluding the one-off dataset and
+weight downloads. Single-thread k-means for the three BoVW vocabularies accounts for 212 s
+(52\%) of it. The demonstration notebook reproduces Table~1.3 from the cached features in a few seconds.
+\end{itemize}
+
+% ==================================================================
+\section{Results}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\columnwidth]{fig_1_1b_resolutions.png}
+\caption{The three resolutions compared.}
+\label{fig:resolutions}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=\columnwidth]{fig_1_1c_preprocessing_val_accuracy.png}
+\caption{1-NN VAL accuracy for each preprocessing change (error bars: ±1 binomial standard error).}
+\label{fig:pre_acc}
+\end{figure}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.6\textwidth]{fig_1_2a_descriptor_examples.png}
+\caption{Colour histograms, hue histograms, LBP histograms and GLCM statistics for four breeds (VAL images, preprocessed
+as used).}
+\label{fig:descriptors}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_1_2b_hog_lbp_sift_visualisation.png}
+\caption{HOG as used (64 px, 16 px cells) and at a finer illustrative setting, the LBP code map, and SIFT keypoints.}
+\label{fig:hog_lbp_sift}
+\end{figure*}
+
+\subsection{Preprocessing (Table 1.1)}
+
+\runin{Interpretation} Resolution had the largest effect. 64 px gave the best combined accuracy (11.3\% vs
+9.6\% at 128 px) and is 2.7× faster. LBP alone is better at 128 px, because finer fur texture is
+visible there. The combination still improves at 64 px because, with HOG cells fixed at 16 px, HOG shrinks from 1,764
+to 324 dimensions: from 79\% to 41\% of the vector. Under a standardised Euclidean distance every dimension counts
+equally, so at 128 px the weak HOG block dominates the distance. No filter helped. Mean and Gaussian smoothing remove
+exactly the pixel-scale texture that LBP ($R = 1$) and GLCM ($d = 1$) measure, and lower LBP accuracy. The median filter
+preserves edges and LBP, but it is the slowest step and the combined accuracy fell. Histogram equalisation tied with no
+change: it lowered colour accuracy (it rewrites the V distribution that the colour statistics describe) and raised LBP,
+so the simpler ``none'' was kept. Contrast stretching was worse. Per-image normalisation added 2 VAL images
+(+0.27 points) and was kept by the rule. Every step-to-step difference is within about 1.5 standard errors
+(s.e. ≈ 1.2 points at 11\% on 736 images), so the conclusion is that preprocessing hardly matters for these features.
+The chosen configuration is also the cheapest.
+
+In Fig.~\ref{fig:pre_examples}, equalisation flattens the histogram and over-amplifies the dark Persian background.
+Stretching widens a narrow histogram. Normalisation shifts and rescales it, which removes brightness information that
+the colour moments would otherwise carry. The smoothing filters barely change the histogram but blur fur and whiskers,
+which is the texture the LBP and GLCM features measure.
+
+In Fig.~\ref{fig:resolutions}, at 64 px fine fur texture and whiskers are mostly gone, while the colour layout and the
+outline of the animal survive. The histograms barely change with resolution, because area interpolation preserves the
+intensity distribution. The colour features therefore hardly depend on resolution, while the texture features (LBP,
+GLCM) lose detail as the image shrinks.
+
+In Fig.~\ref{fig:pre_acc} the error bars overlap for every change. Resolution is the only factor with a consistent
+direction, and that direction comes from the vector composition explained above more than from image detail.
+
+\subsection{Descriptor examples}
+
+\begin{table*}[!tbp]
+\spectable{1.2}
+\caption{Feature sets: 1-NN and tuned K-NN on VAL and TEST}
+\label{tab:1_2}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrrlrrrr@{}}
+\toprule
+ &  & \multicolumn{4}{c}{1-NN (Euclidean)} & \multicolumn{5}{c}{tuned K-NN} \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-11}
+feature set & features & VAL acc & VAL F1 & TEST acc & TEST F1 & K, distance & VAL acc & VAL F1 & TEST acc & TEST F1 \\
+\midrule
+Colour & 90 & 8.4 & 8.2 & 5.9 & 5.9 & 3, cos & 9.0 & 8.5 & \textbf{6.5} & 6.6 \\
+LBP & 170 & 8.3 & 8.0 & 7.1 & 7.1 & 15, euc & 9.5 & 9.4 & \textbf{8.3} & 8.2 \\
+GLCM & 60 & 5.0 & 5.1 & 5.6 & 5.6 & 9, euc & 6.4 & 6.2 & \textbf{5.4} & 5.4 \\
+HOG & 324 & 8.2 & 7.6 & 6.6 & 6.6 & 3, cos & 10.2 & 9.9 & \textbf{7.8} & 7.7 \\
+Pooled HOG & 144 & 7.3 & 7.1 & 5.8 & 5.8 & 3, cos & 11.0 & 10.7 & \textbf{7.6} & 7.5 \\
+All handcrafted & 788 & 11.5 & 11.1 & 9.3 & 9.3 & 15, cos & 15.4 & 14.0 & \textbf{12.0} & 11.4 \\
+Backbone (Swin-T) & 768 & 87.1 & 86.9 & 88.0 & 87.8 & 15, cos & 89.8 & 89.5 & \textbf{90.2} & 89.9 \\
+BoVW (SIFT) & 100 & 8.2 & 7.3 & 5.6 & 5.3 & 9, cos & 11.5 & 10.5 & \textbf{8.7} & 8.2 \\
+ALL & 1,656 & 80.0 & 79.8 & 80.8 & 80.5 & 9, cos & 88.2 & 88.0 & \textbf{85.1} & 84.7 \\
+\bottomrule
+\end{tabular}
+\begin{tablenote}
+1-NN uses Euclidean distance. K-NN uses the setting chosen on VAL in Table~1.3 ($K$, euc = Euclidean, cos = cosine).
+Accuracy and macro-F1 in \%. TEST confusion matrices: CSV files in \path{results/tables/confusion_matrices/} and
+Figs.~\ref{fig:cm_all}--\ref{fig:cm_hc} (Section~\ref{sec:confusion}).
+\end{tablenote}
+\end{table*}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.64\textwidth]{fig_1_5a_confusion_all_feature_sets.png}
+\caption{TEST confusion matrices of the tuned K-NN for all nine feature sets (rows normalised; cats first, then dogs).}
+\label{fig:cm_all}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.76\textwidth]{fig_1_5b_confusion_backbone.png}
+\caption{Backbone + K-NN, TEST confusion matrix with breed names.}
+\label{fig:cm_bb}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+\centering
+\includegraphics[width=0.76\textwidth]{fig_1_5c_confusion_handcrafted.png}
+\caption{All handcrafted + K-NN, TEST confusion matrix with breed names.}
+\label{fig:cm_hc}
+\end{figure*}
+
+In Fig.~\ref{fig:descriptors}, the colour descriptors mostly describe the \textbf{background}: the beagle's hue histogram
+is dominated by green grass, and a large share of the Abyssinian's comes from a blue blanket. This is why colour features
+generalise poorly between photo sessions. The LBP histograms of the four images look alike. Code 4, a straight edge, is
+the most frequent everywhere; the long-haired Persian has fewer non-uniform codes than the beagle on textured grass.
+GLCM contrast grows with distance for all images, while correlation falls fastest for the beagle (high-frequency grass).
+These statistics separate scene types more than breeds.
+
+Fig.~\ref{fig:hog_lbp_sift} shows that at the chosen setting HOG sees only a 4×4 grid of cells, enough for the dominant edge
+directions (the beagle's vertical legs, the Persian's horizontal eye line) but not for breed-specific shape. The finer
+illustration shows how much shape detail is lost. The LBP map is noisy over fur, uniform (code 8) on flat regions, and
+non-uniform on cluttered texture. SIFT keypoints concentrate on eyes, nose and high-contrast background clutter, which
+explains why BoVW mixes animal and background words.
+
+\subsection{Feature sets (Table 1.2)}
+
+\begin{table*}[!tbp]
+\spectable{1.3}
+\caption{K-NN grid: VAL accuracy per setting, chosen setting, TEST accuracy once}
+\label{tab:1_3}
+\centering\footnotesize
+\begin{tabular}{@{}lrrrrrrrrlr@{}}
+\toprule
+ & \multicolumn{4}{c}{Euclidean: VAL acc (\%)} & \multicolumn{4}{c}{cosine: VAL acc (\%)} &  &  \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+feature set & K = 3 & K = 5 & K = 9 & K = 15 & K = 3 & K = 5 & K = 9 & K = 15 & chosen & \thead[rb]{TEST acc\\(once)} \\
+\midrule
+Colour & 8.7 & 7.9 & 8.4 & 7.6 & \textbf{9.0} & 8.6 & 8.4 & 6.8 & K = 3, cos & 6.5 \\
+LBP & 8.6 & 8.8 & 8.3 & \textbf{9.5} & 8.0 & 7.9 & 7.7 & 8.3 & K = 15, euc & 8.3 \\
+GLCM & 5.2 & 5.3 & \textbf{6.4} & 6.0 & 5.0 & 5.2 & 4.8 & 6.0 & K = 9, euc & 5.4 \\
+HOG & 8.6 & 8.6 & 8.3 & 7.5 & \textbf{10.2} & 10.1 & 9.2 & 9.1 & K = 3, cos & 7.8 \\
+Pooled HOG & 7.7 & 7.5 & 6.5 & 6.4 & \textbf{11.0} & 10.6 & 9.4 & 9.2 & K = 3, cos & 7.6 \\
+All handcrafted & 12.1 & 13.0 & 12.2 & 14.3 & 12.9 & 13.9 & 14.1 & \textbf{15.4} & K = 15, cos & 12.0 \\
+Backbone (Swin-T) & 87.1 & 87.4 & 86.5 & 87.2 & 88.7 & 89.3 & 89.3 & \textbf{89.8} & K = 15, cos & 90.2 \\
+BoVW (SIFT) & 8.2 & 8.3 & 7.9 & 8.6 & 10.3 & 10.9 & \textbf{11.5} & 11.3 & K = 9, cos & 8.7 \\
+ALL & 82.2 & 84.0 & 84.1 & 83.0 & 84.9 & 85.3 & \textbf{88.2} & 86.3 & K = 9, cos & 85.1 \\
+\bottomrule
+\end{tabular}
+\begin{tablenote}
+VAL accuracy (\%) for every setting; bold = chosen (highest VAL; ties → smaller $K$, then Euclidean).
+euc = Euclidean, cos = cosine.
+\end{tablenote}
+\end{table*}
+
+% Two figures side by side in one float, each with its own number.
+\begin{figure*}[!tbp]
+\centering
+\begin{minipage}[b]{0.6\textwidth}\centering
+\includegraphics[width=\linewidth]{fig_1_3_knn_val_vs_K.png}
+\caption{VAL accuracy versus $K$ for every feature set (squares: 1-NN; circles: chosen setting).}
+\label{fig:knn_k}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.37\textwidth}\centering
+\includegraphics[width=\linewidth]{fig_1_4_mrmr_val_vs_k.png}
+\caption{VAL accuracy versus the number of mRMR-selected features $k$ (Section~\ref{sec:mrmr}).}
+\label{fig:mrmr_k}
+\end{minipage}
+\end{figure*}
+
+\begin{table*}[!tbp]
+\spectable{1.4}
+\caption{mRMR on ALL: VAL and TEST accuracy for each $k$ with the K-NN setting chosen for ALL in Table 1.3}
+\label{tab:1_4}
+\centering\footnotesize
+\begin{tabular}{@{}rlrrrrrrrrl@{}}
+\toprule
+ &  & \multicolumn{4}{c}{accuracy and macro-F1 (\%)} &  & \multicolumn{3}{c}{selected features per method} &  \\
+\cmidrule(lr){3-6}\cmidrule(lr){8-10}
+k & \thead[lb]{K-NN setting\\(Table 1.3, ALL)} & VAL acc & VAL F1 & TEST acc & TEST F1 & \thead[rb]{selection\\time (s)} & backbone & handcrafted & BoVW & chosen \\
+\midrule
+20 & K=9, cosine & 80.4 & 79.4 & 80.7 & 79.8 & 3.4 & 20 & 0 & 0 &  \\
+50 & K=9, cosine & 84.9 & 84.5 & 86.5 & 86.0 & 5.6 & 50 & 0 & 0 &  \\
+100 & K=9, cosine & 88.2 & 87.9 & 89.0 & 88.7 & 9.3 & 100 & 0 & 0 & \textbf{yes} \\
+\bottomrule
+\end{tabular}
+\begin{tablenote}
+mRMR fitted on TRAIN only; $k$ chosen on VAL. The first selected features ($k$ = 100), in selection order:
+\texttt{backbone.swin\_t.dim406}, \texttt{backbone.swin\_t.dim119}, \texttt{backbone.swin\_t.dim436}, \texttt{backbone.swin\_t.dim467}, \texttt{backbone.swin\_t.dim393}, \texttt{backbone.swin\_t.dim360}, \texttt{backbone.swin\_t.dim071}, \texttt{backbone.swin\_t.dim511}, \ldots{} Full lists: \path{results/logs/mrmr_selection.json}.
+\end{tablenote}
+\end{table*}
+
+\begin{table*}[!tbp]
+\spectable{1.5}
+\caption{Cost: extraction per method, BoVW vocabulary, mRMR at each $k$, K-NN prediction at each $K$}
+\label{tab:1_5}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\textbf{(a) Extraction, per method}\par\smallskip
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+method & device & \thead[rb]{extraction time\\per image (ms)} & \thead[rb]{total for\\7,349 images (s)} & \thead[rb]{peak memory\\(MB)} & \thead[rb]{stored features,\\3 splits (MB)} \\
+\midrule
+handcrafted: colour & CPU, 1 core & 0.45 &  &  &  \\
+handcrafted: lbp & CPU, 1 core & 0.20 &  &  &  \\
+handcrafted: glcm & CPU, 1 core & 0.47 &  &  &  \\
+handcrafted: hog & CPU, 1 core & 0.17 &  &  &  \\
+handcrafted: hog\_pooled & CPU, 1 core & 0.23 &  &  &  \\
+handcrafted (preprocessing + 5 families) & CPU, 1 core (total: 12 processes) & 1.86 & 2.3 & 224 & 22.1 \\
+backbone (Swin-T, frozen) & GPU (MPS) & 3.86 & 28.4 & 1,067 & 21.5 \\
+backbone (Swin-T) on CPU, for comparison only & CPU, 14 threads & 9.74 &  &  &  \\
+BoVW: SIFT + word assignment & CPU, 1 core & 4.14 & 30.4 & 2,499 & 2.9 \\
+ALL (sum of the three) & CPU + GPU & 9.86 &  &  & 46.4 \\
+\bottomrule
+\end{tabular}\par\bigskip
+\begin{minipage}[t]{0.36\textwidth}\centering
+\textbf{(b) BoVW vocabulary: k-means on TRAIN descriptors, CPU, 1 core}\par\smallskip
+\begin{tabular}{@{}lr@{}}
+\toprule
+vocabulary & k-means fit time (s) \\
+\midrule
+100 words (chosen) & 23.9 \\
+200 words & 60.0 \\
+500 words & 128.2 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hspace{0.06\textwidth}%
+\begin{minipage}[t]{0.5\textwidth}\centering
+\textbf{(c) mRMR on ALL, TRAIN, single process}\par\smallskip
+\begin{tabular}{@{}lrr@{}}
+\toprule
+mRMR & selection time (s) & peak memory (MB) \\
+\midrule
+k = 20 & 3.4 & 42.3 \\
+k = 50 & 5.6 & 40.4 \\
+k = 100 (chosen) & 9.3 & 40.5 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par\bigskip
+\textbf{(d) K-NN prediction on ALL (1,656 features), 736 VAL queries against 2,944 TRAIN images, CPU}
+\par\smallskip
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{time per image (ms)} & \multicolumn{2}{c}{peak memory (MB)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+K & Euclidean & cosine & Euclidean & cosine \\
+\midrule
+1 (1-NN) & 0.023 & 0.026 & 124 & 136 \\
+3 & 0.025 & 0.027 & 124 & 136 \\
+5 & 0.040 & 0.040 & 124 & 136 \\
+9 & 0.040 & 0.040 \textbf{(chosen)} & 124 & 137 \\
+15 & 0.040 & 0.041 & 124 & 137 \\
+\bottomrule
+\end{tabular}
+\begin{tablenote}
+With the 100 mRMR-selected features (K = 9, cosine) prediction takes 0.017 ms per image.
+Hardware: Apple M4 Pro (14 cores, 24 GB unified memory), macOS, integrated GPU via PyTorch MPS. ``1 core'' means the step ran on a single CPU core. Extraction memory is the peak resident set of
+the extraction process, which includes cached images and, for the backbone, the loaded model and PyTorch runtime. mRMR
+and K-NN memory is the peak memory allocated during the call (tracemalloc). K-NN memory includes the 18.6 MB
+standardised TRAIN matrix.
+\end{tablenote}
+\end{table*}
+
+
+\runin{Interpretation} The frozen Swin-T backbone is in a different league from every handcrafted set: its 768 features
+reach 90.2\% TEST with K-NN, against 12.0\% for all handcrafted features together.
+ImageNet already contains many dog and some cat breeds, and the transformer encodes shape, texture and parts in a
+background-invariant way. The handcrafted families are individually weak, at 5–8\% TEST (2–3× chance); LBP and the HOG
+variants do slightly better than colour and GLCM. Combining the five families helps (12.0\% vs at most
+8.3\%), since each family adds partly independent evidence. BoVW (8.7\%) is only at the
+level of the best single handcrafted family: about 300 SIFT descriptors per image, a 100-word vocabulary and no
+spatial layout do not separate 37 fine-grained classes. ALL is worse than the backbone alone (85.1\% vs
+90.2\%) because the 888 handcrafted and BoVW columns get as much weight as the backbone columns
+after standardisation. K-NN beats 1-NN on TEST for every feature set except GLCM. Macro-F1 follows accuracy closely because the classes are balanced. For
+the weak sets, VAL is 1.0–3.4 points above TEST. Part of that gap is selection on VAL: the best of eight grid
+settings, plus the preprocessing and the vocabulary chosen on VAL. Part is that VAL still meets a few same-session photos
+at the block edges (near-duplicate share 1.0\% for VAL against 0.1\% for TEST with handcrafted
+features). For the backbone, VAL and TEST agree within 0.4 points.
+
+\subsection{Confusion matrices}\label{sec:confusion}
+
+In Fig.~\ref{fig:cm_all}, for the handcrafted sets and BoVW the matrices are nearly uniform, with only a faint diagonal, and
+the off-diagonal mass does not respect the cat/dog boundary. These features do not even separate species reliably. With
+backbone features and ALL, almost all errors stay inside the species block.
+
+In Fig.~\ref{fig:cm_bb}, the backbone's errors are the classic fine-grained confusions: Abyssinian ↔ Bengal ↔ Egyptian
+Mau (spotted or ticked short-haired cats), Ragdoll ↔ Birman ↔ Siamese (colour-pointed cats), British Shorthair ↔ Russian
+Blue ↔ Bombay (solid-coloured cats), and American pit bull terrier ↔ Staffordshire bull terrier ↔ American bulldog.
+Twenty of the 25 dog breeds reach at least 95\% recall; the weakest classes are British Shorthair (56\%),
+Abyssinian (59\%) and the pit bull terrier (64\%). Cats are harder because several cat breeds differ
+mainly in coat pattern and colour, which a short-haired cat in poor light hides.
+
+In Fig.~\ref{fig:cm_hc}, with handcrafted features only a few breeds stand out. The best recalls are the Bombay
+(38\%) and the Newfoundland (33\%), two uniformly black animals whose colour statistics are
+distinctive, followed by the Egyptian Mau, the Birman and the German shorthaired pointer. Several breeds are almost never
+recognised (wheaten terrier 1\%). Most predictions are spread across many breeds.
+
+\subsection{K-NN grid (Table 1.3)}
+
+Cosine is chosen for seven of the nine feature sets. K = 15 is chosen for the backbone, all handcrafted and LBP; K = 9 for ALL, BoVW and GLCM; and K = 3 for colour and both HOG variants. The backbone's TEST accuracy is
+within 0.4 points of its VAL accuracy. For the weak sets TEST is 1.0–3.4 points lower, because
+picking the best of eight noisy VAL scores is optimistic.
+
+\runin{Interpretation: which distance suits which feature set} \textbf{Cosine} wins for the backbone, ALL, all handcrafted, BoVW, colour and both HOG variants
+(Fig.~\ref{fig:knn_k}). For the backbone and ALL the margin is clear: cosine is ahead at every $K$, by
+1.6–2.7 points for the backbone and 1.4–4.1 points for ALL. Cosine ignores vector length and
+compares only direction. Transformer embeddings carry their information in direction, while the norm varies with image
+content and contrast. BoVW histograms are sparse, and cosine compares the pattern of active words rather than how many
+words were active. The block-normalised HOG cells behave the same way. \textbf{Euclidean} wins for LBP and GLCM. These
+are low-dimensional, dense statistics where the absolute value is the information (for example, how much of the image
+is flat), and normalising the length removes part of it. For the strong feature sets, accuracy rises gently with $K$ up
+to 9–15, because averaging over more neighbours removes single-neighbour noise. For the weak handcrafted sets the curves
+are flat or noisy: 1–2 points equals 7–15 VAL images, so these choices matter little.
+
+\subsection{Feature selection (Table 1.4)}\label{sec:mrmr}
+
+\runin{Interpretation} With the K-NN setting chosen for ALL (K = 9, cosine), VAL accuracy rises steadily with $k$
+(Fig.~\ref{fig:mrmr_k}), and \textbf{\textit{k} = 100} is chosen on VAL. \textbf{Every selected feature, for every
+\textit{k}, is a backbone dimension.} Their F-statistics are much higher than those of any colour, texture, gradient or
+BoVW column, and the correlation penalty is never large enough to let a handcrafted column in. With 100 of the
+1,656 columns (6\%), mRMR beats ALL on TEST (89.0\% vs 85.1\%) and comes within
+1.1 points of the full 768-d backbone. In effect it removes the harmful handcrafted and BoVW columns. Individual
+backbone dimensions have no fixed meaning (the network was never trained to make them interpretable), so the selection
+can be read only at the level of blocks: the selector found, from TRAIN labels alone, that the transformer block is the
+informative one. Still, 100 F-statistic-ranked dimensions carry less than the whole embedding, because the
+backbone's information is spread over many weakly relevant directions. Selection is cheap (9.3 s for
+$k = 100$), and the smaller vector makes K-NN 2.4× faster (Table~1.5).
+
+\subsection{Cost (Table 1.5)}
+
+\runin{Interpretation} All three extractors cost a few milliseconds per image. The handcrafted features are cheapest on
+a CPU core (1.9 ms with preprocessing), the backbone costs 3.9 ms on the laptop GPU (9.7 ms on the
+CPU; its 27.5 M parameters take 105 MB as float32), and BoVW 4.1 ms, mostly SIFT. The vocabulary is a one-off
+cost on TRAIN: on one core, k-means takes 23.9 s for 100 words and 128.2 s for 500, roughly linear in
+the number of words, while extracting the BoVW histograms of all 7,349 images takes 30.4 s. mRMR selection
+takes a few seconds and grows with $k$, because each step updates one correlation column. K-NN prediction is dominated
+by the distance matrix product against 2,944 TRAIN images, so it hardly depends on $K$
+(0.023–0.041 ms per image); the vote over $K$ neighbours is negligible. Accuracy per cost clearly favours
+the backbone: one GPU pass of 3.9 ms per image buys 78.1 points of TEST accuracy over the handcrafted
+features.
+
+% ==================================================================
+\section{Discussion}
+
+\runin{What worked} The frozen ImageNet Swin-T with a cosine K-NN: 90.2\% TEST accuracy with no training
+at all, in about 4 ms per image. The contiguous VAL split, which removed a near-duplicate leak and made VAL a trustworthy
+estimate of TEST (for the backbone, VAL 89.8\% vs TEST 90.2\%). Cosine distance for
+embeddings and histograms. mRMR as a filter: it identified the useful block of ALL without being told which block that
+was.
+
+\runin{What did not work, and why} Handcrafted global descriptors reached only 12.0\%. Breeds differ in
+fine shape and coat details that 64×64 global statistics cannot capture, and colour and texture statistics are dominated
+by the background, which varies freely within a breed. The preprocessing study found no step that clearly helps,
+because LBP is invariant to monotonic intensity changes, HOG block normalisation removes contrast changes, and smoothing
+destroys texture. BoVW with about 300 SIFT points and 100 words is too coarse and has no spatial layout.
+Concatenating everything into ALL lowered accuracy: K-NN with standardised features has no way to weight informative
+columns more. mRMR fixes that, but only by discarding the handcrafted part entirely.
+
+\runin{Accuracy versus cost} Per image, the three extractors cost about the same (2–5 ms). The backbone uses the GPU
+(on the 14-core CPU it takes 9.7 ms per image) and 105 MB of weights, while the handcrafted features need only
+NumPy on one core. K-NN prediction is microseconds per image at this TRAIN size and grows linearly with TRAIN size and
+dimension. mRMR ($k$ = 100) makes it 2.4× faster. Given the accuracies, the extra cost of the
+backbone is clearly worth paying.
+
+\runin{Limitations} VAL has only 736 images, so differences below about 2 points (≈ 1.5 s.e.) are not meaningful; most
+preprocessing and many grid decisions fall in that range. The preprocessing study is greedy (one stage at a time), so
+interactions between steps were not explored. Images were squashed to a square, which distorts shape. The handcrafted
+descriptors are global and ignore the provided trimap, which could restrict them to the animal. We used one backbone,
+one set of descriptor parameters, and K-NN with uniform weights only. Times were measured on one laptop and include
+Python overheads.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

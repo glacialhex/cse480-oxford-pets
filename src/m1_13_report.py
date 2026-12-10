@@ -1,31 +1,28 @@
 """Step 13: build report/m1_report.pdf from the template, the result tables and the figures.
 
 Every number and table in the report is read from results/ and features/ here, so the PDF
-always matches the files in the repository. Rendering: pandoc (Markdown -> standalone HTML),
-headless Google Chrome (HTML -> PDF), then PyMuPDF draws the running header with both logos.
+always matches the files in the repository. The report uses the IEEE conference layout:
+report/m1_report_template.tex (IEEEtran class) is filled in, written to report/m1_report.tex and
+compiled with Tectonic, a self-contained LaTeX engine that also runs BibTeX for report/refs.bib.
 """
 import datetime
 import re
 import shutil
 import subprocess
-from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pymupdf
 
 from pets import config as C
 from pets.features import FEATURE_SET_LABELS, FEATURE_SETS
 from pets.utils import load_json
 
 REPORT = C.ROOT / "report"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 STUDENT_NAME = "Youssef Mohammed Mahmoud Helmy Ismail"
 STUDENT_ID = "20p7954"
 COURSE = "CSE480 Machine Vision"
-LOGO_LEFT = REPORT / "assets" / "uel-logo.png"  # University of East London
-LOGO_RIGHT = REPORT / "assets" / "asu-eng-logo.png"  # Faculty of Engineering, Ain Shams University
+TITLE = "Features and nearest-neighbour classification on Oxford-IIIT Pet"
 
 
 def pct(x, d=1):
@@ -36,12 +33,62 @@ def num(x, d=1):
     return f"{100 * x:.{d}f}"
 
 
-def md_table(df: pd.DataFrame, align: list[str] | None = None) -> str:
+TEX_SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
+               "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+
+
+def tex_escape(text: str) -> str:
+    """Plain text -> LaTeX: escape the characters that LaTeX treats as commands."""
+    return "".join(TEX_SPECIAL.get(ch, ch) for ch in text)
+
+
+def tex_inline(value) -> str:
+    """A table cell: plain text, with **bold** and `code` marked as in Markdown."""
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return ""
+    text = tex_escape(str(value))
+    text = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", text)
+    return re.sub(r"`(.+?)`", r"\\texttt{\1}", text)
+
+
+LINE_BREAK = r"\\"
+
+
+def frame(columns: list[str], *values) -> pd.DataFrame:
+    """A table whose column names may repeat (e.g. 'VAL acc' under two different group headings)."""
+    df = pd.DataFrame({i: list(v) for i, v in enumerate(values)})
+    df.columns = columns
+    return df
+
+
+def tex_table(df: pd.DataFrame, align: list[str] | None = None, groups: list[tuple[int, str]] | None = None) -> str:
+    """A booktabs tabular. Column names may contain '\\n' (a line break in the header).
+
+    groups: optional (number of columns, label) pairs for a header row above the column names;
+    a label of "" leaves those columns without a group heading.
+    """
     align = align or ["l"] + ["r"] * (df.shape[1] - 1)
-    sep = {"l": ":---", "r": "---:", "c": ":---:"}
-    lines = ["| " + " | ".join(map(str, df.columns)) + " |", "| " + " | ".join(sep[a] for a in align) + " |"]
+    lines = [r"\begin{tabular}{@{}" + "".join(align) + "@{}}", r"\toprule"]
+    if groups:
+        assert sum(n for n, _ in groups) == df.shape[1]
+        cells, rules, col = [], [], 1
+        for n, label in groups:
+            cells.append(rf"\multicolumn{{{n}}}{{c}}{{{tex_inline(label)}}}" if label else " & " * (n - 1))
+            if label:
+                rules.append(rf"\cmidrule(lr){{{col}-{col + n - 1}}}")
+            col += n
+        lines += [" & ".join(c for c in cells) + r" \\", "".join(rules)]
+
+    def head(name, a):
+        parts = [tex_inline(p) for p in str(name).split("\n")]
+        side = a if a in ("l", "r", "c") else "l"
+        return rf"\thead[{side}b]{{{LINE_BREAK.join(parts)}}}" if len(parts) > 1 else parts[0]
+
+    lines.append(" & ".join(head(c, a) for c, a in zip(df.columns, align)) + r" \\")
+    lines.append(r"\midrule")
     for row in df.itertuples(index=False):
-        lines.append("| " + " | ".join("" if (isinstance(v, float) and np.isnan(v)) else str(v) for v in row) + " |")
+        lines.append(" & ".join(tex_inline(v) for v in row) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(lines)
 
 
@@ -74,7 +121,7 @@ def check(condition: bool, claim: str) -> None:
     """The template states some results in words; stop the build if the data no longer support them."""
     if not condition:
         raise ValueError(f"the report text claims '{claim}', which the current results do not support; "
-                         "update report/m1_report_template.md")
+                         "update report/m1_report_template.tex")
 
 
 def build_values_and_tables():
@@ -101,17 +148,17 @@ def build_values_and_tables():
     V.update(n_train=f"{sizes['train']:,}", n_val=f"{sizes['val']:,}", n_test=f"{sizes['test']:,}",
              n_trainval=f"{sizes['train'] + sizes['val']:,}", seed=str(info["seed"]),
              val_per_class=f"{counts.val.min()}–{counts.val.max()}")
-    TB["T_splits"] = md_table(pd.DataFrame({
+    TB["T_splits"] = tex_table(pd.DataFrame({
         "split": ["TRAIN", "VAL", "TEST"], "source": ["official trainval", "official trainval", "official test"],
         "images": [f"{sizes[s]:,}" for s in C.SPLITS],
-        "per breed (min–max)": [f"{counts[s].min()}–{counts[s].max()}" for s in C.SPLITS],
+        "per breed\n(min–max)": [f"{counts[s].min()}–{counts[s].max()}" for s in C.SPLITS],
         "index file": [f"`splits/{s}.csv`" for s in C.SPLITS]}), ["l", "l", "r", "r", "l"])
-    sc = split_chk.copy()
-    sc_tab = pd.DataFrame({"features": sc.feature_set, "VAL split": sc.val_split,
-                           "1-NN VAL acc": sc.val_acc_1nn.map(pct), "1-NN TEST acc": sc.test_acc_1nn.map(pct),
-                           "VAL near-duplicate share": sc.val_near_duplicate_rate.map(pct),
-                           "TEST near-duplicate share": sc.test_near_duplicate_rate.map(pct)})
-    TB["T_split_check"] = md_table(sc_tab, ["l", "l", "r", "r", "r", "r"])
+    sc = split_chk
+    TB["T_split_check"] = tex_table(frame(
+        ["features", "VAL split", "VAL", "TEST", "VAL", "TEST"],
+        sc.feature_set.map(FEATURE_SET_LABELS), sc.val_split, sc.val_acc_1nn.map(num), sc.test_acc_1nn.map(num),
+        sc.val_near_duplicate_rate.map(num), sc.test_near_duplicate_rate.map(num)),
+        ["l", "l", "r", "r", "r", "r"], groups=[(2, ""), (2, "1-NN accuracy (%)"), (2, "near-duplicate share (%)")])
     g = lambda fs, split: split_chk[(split_chk.feature_set == fs) & split_chk.val_split.str.startswith(split)].iloc[0]
     V.update(dup_rand_backbone=pct(g("backbone", "random").val_near_duplicate_rate),
              dup_test_backbone=pct(g("backbone", "random").test_near_duplicate_rate),
@@ -129,15 +176,16 @@ def build_values_and_tables():
     ms_per_img = lambda change: t11[t11.change == change].time_per_image_ms.iloc[0]
     V["pre_speedup"] = f"{ms_per_img('resolution=128') / ms_per_img('resolution=64'):.1f}"
     shown = t11.drop_duplicates("config", keep="first")
-    TB["T_1_1"] = md_table(pd.DataFrame({
+    TB["T_1_1"] = tex_table(pd.DataFrame({
         "stage": shown.stage, "change (vs. current best)": shown.change.str.replace("normalise=", "normalisation=")
         .str.replace("True", "on").str.replace("False", "off"),
-        "VAL acc (1-NN)": shown.val_acc_1nn.map(pct),
-        "colour": shown.val_acc_colour.map(pct), "LBP": shown.val_acc_lbp.map(pct), "GLCM": shown.val_acc_glcm.map(pct),
-        "HOG": shown.val_acc_hog.map(pct), "pooled HOG": shown.val_acc_hog_pooled.map(pct),
-        "features": shown.n_features, "time / image (ms)": shown.time_per_image_ms.map(lambda x: f"{x:.2f}"),
+        "all\nhandcrafted": shown.val_acc_1nn.map(num),
+        "colour": shown.val_acc_colour.map(num), "LBP": shown.val_acc_lbp.map(num), "GLCM": shown.val_acc_glcm.map(num),
+        "HOG": shown.val_acc_hog.map(num), "pooled\nHOG": shown.val_acc_hog_pooled.map(num),
+        "features": shown.n_features.map(lambda x: f"{x:,}"),
+        "time / image\n(ms)": shown.time_per_image_ms.map(lambda x: f"{x:.2f}"),
         "kept": shown.chosen.map(lambda c: "**yes**" if c else "")}),
-        ["l", "l"] + ["r"] * 9)
+        ["l", "l"] + ["r"] * 8 + ["l"], groups=[(2, ""), (6, "1-NN VAL accuracy (%)"), (3, "")])
 
     # ---------------- Table 1.2
     for fs in FEATURE_SETS:
@@ -150,27 +198,25 @@ def build_values_and_tables():
     V["bb_val_test_gap"] = num(abs(t12.loc["backbone", "knn_val_acc"] - t12.loc["backbone", "knn_test_acc"]))
     words = {7: "seven", 8: "eight", 9: "all nine", 6: "six", 5: "five", 4: "four", 3: "three", 2: "two", 1: "one", 0: "none"}
     V["n_cos_chosen"] = words[int((t12.knn_distance == "cosine").sum())]
-    TB["T_1_2"] = md_table(pd.DataFrame({
-        "feature set": [FEATURE_SET_LABELS[f] for f in t12.index], "features": t12.n_features.map(lambda x: f"{x:,}"),
-        "1-NN VAL acc": t12.nn1_val_acc.map(num), "1-NN VAL F1": t12.nn1_val_f1.map(num),
-        "1-NN TEST acc": t12.nn1_test_acc.map(num), "1-NN TEST F1": t12.nn1_test_f1.map(num),
-        "K-NN setting": [f"{int(k)}, {d[:3]}" for k, d in zip(t12.knn_K, t12.knn_distance)],
-        "K-NN VAL acc": t12.knn_val_acc.map(num), "K-NN VAL F1": t12.knn_val_f1.map(num),
-        "K-NN TEST acc": t12.knn_test_acc.map(lambda x: f"**{num(x)}**"), "K-NN TEST F1": t12.knn_test_f1.map(num)}),
-        ["l"] + ["r"] * 10)
+    TB["T_1_2"] = tex_table(frame(
+        ["feature set", "features", "VAL acc", "VAL F1", "TEST acc", "TEST F1",
+         "K, distance", "VAL acc", "VAL F1", "TEST acc", "TEST F1"],
+        [FEATURE_SET_LABELS[f] for f in t12.index], t12.n_features.map(lambda x: f"{x:,}"),
+        t12.nn1_val_acc.map(num), t12.nn1_val_f1.map(num), t12.nn1_test_acc.map(num), t12.nn1_test_f1.map(num),
+        [f"{int(k)}, {d[:3]}" for k, d in zip(t12.knn_K, t12.knn_distance)],
+        t12.knn_val_acc.map(num), t12.knn_val_f1.map(num), t12.knn_test_acc.map(lambda x: f"**{num(x)}**"),
+        t12.knn_test_f1.map(num)),
+        ["l"] + ["r"] * 5 + ["l"] + ["r"] * 4, groups=[(2, ""), (4, "1-NN (Euclidean)"), (5, "tuned K-NN")])
 
     # ---------------- Table 1.3
     rows = []
     for r in t13.itertuples():
-        row = {"feature set": FEATURE_SET_LABELS[r.feature_set]}
+        row = [FEATURE_SET_LABELS[r.feature_set]]
         for d in ("euclidean", "cosine"):
             for k in C.KNN_KS:
-                v = getattr(r, f"val_acc_{d}_K{k}")
-                s = num(v)
-                row[f"{d[:3]} K={k}"] = f"**{s}**" if (k == r.chosen_K and d == r.chosen_distance) else s
-        row["chosen"] = f"K={r.chosen_K}, {r.chosen_distance[:3]}"
-        row["TEST acc (once)"] = num(r.test_acc)
-        rows.append(row)
+                s = num(getattr(r, f"val_acc_{d}_K{k}"))
+                row.append(f"**{s}**" if (k == r.chosen_K and d == r.chosen_distance) else s)
+        rows.append(row + [f"K = {r.chosen_K}, {r.chosen_distance[:3]}", num(r.test_acc)])
     # ---------------- sentences about Tables 1.2 and 1.3, computed so that they follow the data
     t13i = t13.set_index("feature_set")
     groups = [(int(k), name_list(t13i.index[t13i.chosen_K == k])) for k in sorted(t13i.chosen_K.unique(), reverse=True)]
@@ -201,9 +247,10 @@ def build_values_and_tables():
     check({t13i.loc[fs, "chosen_distance"] for fs in ("lbp", "glcm")} == {"euclidean"}, "Euclidean wins for LBP and GLCM")
     check({int(t13i.loc[fs, "chosen_K"]) for fs in ("backbone", "all")} <= {9, 15}, "strong sets peak at K = 9-15")
 
-    TB["T_1_3"] = md_table(pd.DataFrame(rows), ["l"] + ["r"] * 10) + \
-        "\n\n*VAL accuracy (%) for every setting; bold = chosen (highest VAL; ties → smaller K, then Euclidean). " \
-        "euc = Euclidean, cos = cosine.*"
+    TB["T_1_3"] = tex_table(frame(["feature set"] + [f"K = {k}" for k in C.KNN_KS] * 2 + ["chosen", "TEST acc\n(once)"],
+                                  *zip(*rows)),
+                            ["l"] + ["r"] * 8 + ["l", "r"],
+                            groups=[(1, ""), (4, "Euclidean: VAL acc (%)"), (4, "cosine: VAL acc (%)"), (2, "")])
 
     # ---------------- Table 1.4
     V.update(mrmr_k=str(sel["chosen_k"]), mrmr_version=sel["version"])
@@ -217,20 +264,20 @@ def build_values_and_tables():
     loss = t12.loc["backbone", "knn_test_acc"] - t12.loc["all", "knn_test_acc"]
     check(ch.test_acc - t12.loc["all", "knn_test_acc"] > 0.5 * loss, "mRMR recovers most of the loss of ALL")
     fam_cols = ["n_backbone", "n_colour", "n_lbp", "n_glcm", "n_hog", "n_hog_pooled", "n_bovw"]
-    TB["T_1_4"] = md_table(pd.DataFrame({
-        "k": t14.k, "K-NN setting (Table 1.3, ALL)": t14.knn_setting,
-        "VAL acc": t14.val_acc.map(pct), "VAL F1": t14.val_f1.map(pct),
-        "TEST acc": t14.test_acc.map(pct), "TEST F1": t14.test_f1.map(pct),
-        "selection time (s)": t14.selection_s.map(lambda x: f"{x:.1f}"),
-        "selected: backbone / handcrafted / BoVW": [
-            f"{r.n_backbone} / {r.n_colour + r.n_lbp + r.n_glcm + r.n_hog + r.n_hog_pooled} / {r.n_bovw}"
-            for r in t14.itertuples()],
-        "chosen": t14.chosen.map(lambda c: "**yes**" if c else "")}), ["r", "l", "r", "r", "r", "r", "r", "r", "l"])
     assert all(c in t14.columns for c in fam_cols)
+    TB["T_1_4"] = tex_table(pd.DataFrame({
+        "k": t14.k, "K-NN setting\n(Table 1.3, ALL)": t14.knn_setting,
+        "VAL acc": t14.val_acc.map(num), "VAL F1": t14.val_f1.map(num),
+        "TEST acc": t14.test_acc.map(num), "TEST F1": t14.test_f1.map(num),
+        "selection\ntime (s)": t14.selection_s.map(lambda x: f"{x:.1f}"),
+        "backbone": t14.n_backbone,
+        "handcrafted": t14.n_colour + t14.n_lbp + t14.n_glcm + t14.n_hog + t14.n_hog_pooled,
+        "BoVW": t14.n_bovw,
+        "chosen": t14.chosen.map(lambda c: "**yes**" if c else "")}),
+        ["r", "l"] + ["r"] * 8 + ["l"],
+        groups=[(2, ""), (4, "accuracy and macro-F1 (%)"), (1, ""), (3, "selected features per method"), (1, "")])
     top = sel["selections"][str(sel["chosen_k"])]["names"][:8]
-    TB["T_1_4"] += ("\n\n*mRMR fitted on TRAIN only; k chosen on VAL. The first selected features (k = "
-                    f"{sel['chosen_k']}), in selection order: " + ", ".join(f"`{n}`" for n in top) + ", … "
-                    "Full lists: `results/logs/mrmr_selection.json`.*")
+    TB["T_1_4_top"] = ", ".join(rf"\texttt{{{tex_escape(n)}}}" for n in top)
 
     # ---------------- Table 1.5 (one CSV, shown as four compact parts)
     def fmt(x, d=2):
@@ -250,18 +297,18 @@ def build_values_and_tables():
         return "CPU"
 
     ex = t15[t15.component == "extraction"]
-    part_a = md_table(pd.DataFrame({
+    TB["T_1_5a"] = tex_table(pd.DataFrame({
         "method": ex["item"], "device": ex.hardware.map(device),
-        "extraction time / image (ms)": ex.time_ms_per_image.map(lambda x: fmt(x, 2)),
-        "total for 7,349 images (s)": ex.total_s.map(lambda x: fmt(x, 1)),
-        "peak memory (MB)": ex.peak_memory_mb.map(lambda x: fmt(x, 0)),
-        "stored features, 3 splits (MB)": ex.storage_mb.map(lambda x: fmt(x, 1))}), ["l", "l", "r", "r", "r", "r"])
+        "extraction time\nper image (ms)": ex.time_ms_per_image.map(lambda x: fmt(x, 2)),
+        "total for\n7,349 images (s)": ex.total_s.map(lambda x: fmt(x, 1)),
+        "peak memory\n(MB)": ex.peak_memory_mb.map(lambda x: fmt(x, 0)),
+        "stored features,\n3 splits (MB)": ex.storage_mb.map(lambda x: fmt(x, 1))}), ["l", "l", "r", "r", "r", "r"])
     vb = t15[t15.component == "vocabulary"]
-    part_b = md_table(pd.DataFrame({
+    TB["T_1_5b"] = tex_table(pd.DataFrame({
         "vocabulary": vb["item"].str.extract(r"(\d+) words")[0] + " words" + vb.chosen.map(lambda c: " (chosen)" if c is True else ""),
         "k-means fit time (s)": vb.total_s.map(lambda x: fmt(x, 1))}), ["l", "r"])
     mr = t15[t15.component == "mRMR"]
-    part_c = md_table(pd.DataFrame({
+    TB["T_1_5c"] = tex_table(pd.DataFrame({
         "mRMR": mr["item"] + mr.chosen.map(lambda c: " (chosen)" if c is True else ""),
         "selection time (s)": mr.total_s.map(lambda x: fmt(x, 1)),
         "peak memory (MB)": mr.peak_memory_mb.map(lambda x: fmt(x, 1))}), ["l", "r", "r"])
@@ -271,20 +318,14 @@ def build_values_and_tables():
     rows_d = []
     for k, g in kn.groupby("K", sort=True):
         e, c = g[g.metric == "euclidean"].iloc[0], g[g.metric == "cosine"].iloc[0]
-        rows_d.append({"K": f"{k}" + (" (1-NN)" if k == 1 else ""),
-                       "Euclidean: ms / image": fmt(e.time_ms_per_image, 3),
-                       "cosine: ms / image": fmt(c.time_ms_per_image, 3) + (" **(chosen)**" if c.chosen is True else ""),
-                       "Euclidean: peak memory (MB)": fmt(e.peak_memory_mb, 0),
-                       "cosine: peak memory (MB)": fmt(c.peak_memory_mb, 0)})
+        rows_d.append([f"{k}" + (" (1-NN)" if k == 1 else ""), fmt(e.time_ms_per_image, 3),
+                       fmt(c.time_ms_per_image, 3) + (" **(chosen)**" if c.chosen is True else ""),
+                       fmt(e.peak_memory_mb, 0), fmt(c.peak_memory_mb, 0)])
     ms = t15[t15.component == "K-NN prediction (mRMR)"].iloc[0]
-    part_d = md_table(pd.DataFrame(rows_d), ["l", "r", "r", "r", "r"])
-    TB["T_1_5"] = ("**(a) Extraction, per method**\n\n" + part_a +
-                   "\n\n**(b) BoVW vocabulary: k-means on TRAIN descriptors, CPU, 1 core**\n\n" + part_b +
-                   "\n\n**(c) mRMR on ALL, TRAIN, single process**\n\n" + part_c +
-                   "\n\n**(d) K-NN prediction on ALL (" + V.get("all_d", "") + " features), " + f"{sizes['val']} VAL queries "
-                   f"against {sizes['train']:,} TRAIN images, CPU**\n\n" + part_d +
-                   f"\n\nWith the {sel['chosen_k']} mRMR-selected features ({ms['item'].split(', ', 1)[1]}) prediction takes "
-                   f"{ms.time_ms_per_image:.3f} ms per image.")
+    TB["T_1_5d"] = tex_table(frame(["K", "Euclidean", "cosine", "Euclidean", "cosine"], *zip(*rows_d)),
+                             ["l", "r", "r", "r", "r"],
+                             groups=[(1, ""), (2, "time per image (ms)"), (2, "peak memory (MB)")])
+    V.update(mrmr_knn_setting=ms["item"].split(", ", 1)[1], mrmr_knn_ms=f"{ms.time_ms_per_image:.3f}")
     item = lambda s: t15[t15["item"].str.startswith(s)].iloc[0]
     V.update(hc_ms=f"{item('handcrafted (').time_ms_per_image:.1f}", bb_ms=f"{item('backbone (Swin-T, frozen)').time_ms_per_image:.1f}",
              bb_cpu_ms=f"{item('backbone (Swin-T) on CPU').time_ms_per_image:.1f}",
@@ -304,11 +345,11 @@ def build_values_and_tables():
                              else f"{sum(bw['keypoints_zero'].values())} images had none"),
              bb_weights=bb["weights"],
              bb_top1=f"{bb['imagenet_top1']:.1f}")
-    bovw_tab = pd.DataFrame({"vocabulary size": bovw_t.vocab_size, "1-NN VAL acc": bovw_t.val_acc_1nn.map(pct),
-                             "k-means fit (s)": bovw_t.kmeans_fit_s.map(lambda x: f"{x:.1f}"),
-                             "assignment (ms / image)": bovw_t.assign_ms_per_image.map(lambda x: f"{x:.2f}"),
+    bovw_tab = pd.DataFrame({"vocabulary\nsize": bovw_t.vocab_size, "1-NN\nVAL acc": bovw_t.val_acc_1nn.map(pct),
+                             "k-means\nfit (s)": bovw_t.kmeans_fit_s.map(lambda x: f"{x:.1f}"),
+                             "assignment\n(ms / image)": bovw_t.assign_ms_per_image.map(lambda x: f"{x:.2f}"),
                              "chosen": bovw_t.chosen.map(lambda c: "**yes**" if c else "")})
-    TB["T_bovw"] = md_table(bovw_tab, ["r", "r", "r", "r", "l"])
+    TB["T_bovw"] = tex_table(bovw_tab, ["r", "r", "r", "r", "l"])
     V.update(hardware=f"{hw['cpu']} ({hw['logical_cpus']} cores, {hw['ram_gb']:.0f} GB unified memory), macOS, "
                       f"integrated GPU via PyTorch MPS",
              hc_workers=str(hc["workers"]), python=hw["python"], torch=hw["torch"])
@@ -344,59 +385,30 @@ def build_values_and_tables():
 
 
 def render(template: str, V: dict, TB: dict) -> str:
+    """Fill every {{key}}: values (V) are plain text and are escaped, tables (TB) are LaTeX already."""
     def sub(mo):
         key = mo.group(1)
         if key in TB:
             return TB[key]
         if key in V:
-            return V[key]
+            return tex_escape(V[key])
         raise KeyError(f"no value for placeholder {{{{{key}}}}}")
 
     return re.sub(r"\{\{([A-Za-z0-9_]+)\}\}", sub, template)
 
 
-def stamp_header(pdf: Path, title: str) -> None:
-    """Draw the running header on every page after the cover: UEL logo, course and student, ASU logo.
-
-    Chrome prints text in the page margins but not images, so the header goes on the finished
-    PDF, inside the 22 mm top margin that report.css keeps free.
-    """
-    mm = 72 / 25.4
-    doc = pymupdf.open(pdf)
-    for page in doc.pages(1):
-        x0, x1 = 14 * mm, page.rect.width - 14 * mm
-        page.insert_image(pymupdf.Rect(x0, 5 * mm, x0 + 12 * mm, 17 * mm), filename=LOGO_LEFT)
-        page.insert_image(pymupdf.Rect(x1 - 12 * mm, 5 * mm, x1, 17 * mm), filename=LOGO_RIGHT)
-        left = page.insert_textbox(pymupdf.Rect(x0 + 18 * mm, 6.4 * mm, x1 - 18 * mm, 18 * mm),
-                                   f"{COURSE} · Milestone 1\n{STUDENT_NAME} | {STUDENT_ID}", fontsize=8,
-                                   fontname="helv", color=(0.33, 0.33, 0.33), align=pymupdf.TEXT_ALIGN_CENTER)
-        assert left >= 0, "the header text does not fit its box"
-        page.draw_line((x0, 19 * mm), (x1, 19 * mm), color=(0.72, 0.72, 0.72), width=0.6)
-    meta = {k: v for k, v in doc.metadata.items() if k not in ("format", "encryption")}
-    doc.set_metadata(meta | {"title": title, "author": f"{STUDENT_NAME} ({STUDENT_ID})", "subject": COURSE})
-    tmp = pdf.with_name(pdf.stem + "_tmp.pdf")
-    doc.save(tmp, garbage=3, deflate=True)
-    doc.close()
-    tmp.replace(pdf)
-
-
 if __name__ == "__main__":
     V, TB = build_values_and_tables()
     today = datetime.date.today()
-    V.update(student_name=STUDENT_NAME, student_id=STUDENT_ID, report_date=f"{today.day} {today:%B %Y}")
-    md = render((REPORT / "m1_report_template.md").read_text(), V, TB)
-    out_md = REPORT / "m1_report.md"
-    out_md.write_text(md)
-    html = REPORT / "m1_report.html"
-    subprocess.run(["pandoc", out_md.name, "-o", html.name, "--standalone", "--embed-resources",
-                    "--css", "report.css", "--resource-path", ".", "--columns", "10000",
-                    "-f", "markdown+pipe_tables+implicit_figures+link_attributes",
-                    "--metadata", "lang=en"], cwd=REPORT, check=True)
+    V.update(student_name=STUDENT_NAME, student_id=STUDENT_ID, report_date=f"{today.day} {today:%B %Y}",
+             course=COURSE, pdf_title=f"{COURSE}, Milestone 1: {TITLE}", pdf_author=f"{STUDENT_NAME} ({STUDENT_ID})")
+    tex = REPORT / "m1_report.tex"
+    tex.write_text(render((REPORT / "m1_report_template.tex").read_text(), V, TB))
+    tectonic = shutil.which("tectonic")
+    if tectonic is None:
+        raise SystemExit("building the PDF needs Tectonic (https://tectonic-typesetting.github.io), "
+                         "e.g. `brew install tectonic`; report/m1_report.tex has been written")
+    # Tectonic runs XeLaTeX and BibTeX as often as needed and leaves only the PDF next to the .tex file.
+    subprocess.run([tectonic, "-X", "compile", tex.name], cwd=REPORT, check=True)
     pdf = REPORT / "m1_report.pdf"
-    chrome = CHROME if Path(CHROME).exists() else shutil.which("google-chrome") or shutil.which("chromium")
-    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                    "--virtual-time-budget=10000", f"--print-to-pdf={pdf}", html.as_uri()], check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    html.unlink()  # the PDF is the deliverable; the HTML is rebuilt on demand
-    stamp_header(pdf, f"{COURSE}, Milestone 1: features and nearest-neighbour classification on Oxford-IIIT Pet")
     print("wrote", pdf, f"{pdf.stat().st_size / 2**20:.1f} MB")

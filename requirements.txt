@@ -17,9 +17,6 @@ tqdm==4.70.1
 pytest==9.2.0
 scikit-image==0.26.0
 
-# report build (stamps the header logos on every page of the PDF)
-pymupdf==2.2
-
 # demonstration notebook
 jupyter==1.1.1
 nbformat==5.11.1

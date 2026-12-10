@@ -44,7 +44,7 @@ results/tables/      every table as CSV (Tables 1.1-1.5, K-NN grid, confusion ma
 results/figures/     every figure as PNG
 results/logs/        settings chosen on VAL, timings, hardware
 notebooks/           demonstration notebook (reproduces Table 1.3 from features/ in seconds)
-report/              Milestone 1 report (PDF) and its source (template, style, logos)
+report/              Milestone 1 report: PDF (IEEE layout), LaTeX template, references, logos
 ```
 
 ## Setup
@@ -67,7 +67,8 @@ or with pip: `python3.12 -m venv .venv && .venv/bin/pip install -r requirements.
 ```
 
 The full pipeline takes about 7 minutes on an Apple M4 Pro laptop. The backbone uses the GPU through PyTorch MPS or
-CUDA when one is available, and the CPU otherwise. Building the PDF needs `pandoc` and Google Chrome. To run only the
+CUDA when one is available, and the CPU otherwise. Building the PDF needs [Tectonic](https://tectonic-typesetting.github.io)
+(`brew install tectonic`), which fetches the LaTeX packages it needs on first use. To run only the
 demonstration, which needs the committed `features/` folder but no dataset, run:
 
 ```bash
