@@ -139,6 +139,28 @@ def build_image_cache(sizes: tuple[int, ...] = C.ALL_RESOLUTIONS, workers: int =
             _ids_path(split).write_text("\n".join(ids) + "\n")
 
 
+def read_trimap(image_id: str) -> np.ndarray:
+    """Trimap as class indices: 0 = background, 1 = pet, 2 = border (the files store 2, 1 and 3)."""
+    tri = np.asarray(Image.open(C.ANNOT_DIR / "trimaps" / f"{image_id}.png"))
+    return np.select([tri == 1, tri == 3], [1, 2], default=0).astype(np.uint8)
+
+
+def load_masks(split: str, size: int) -> np.ndarray:
+    """Trimaps of a split resized to size x size with nearest-neighbour interpolation (uint8, N x size x size).
+    Cached in data/cache/mask_<split>_<size>.npy with the image ids it holds; rebuilt if the split changes."""
+    C.CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    path, ids_path = C.CACHE_DIR / f"mask_{split}_{size}.npy", C.CACHE_DIR / f"mask_{split}_{size}_ids.txt"
+    ids = load_split(split)["image_id"].tolist()
+    if path.exists() and ids_path.exists() and ids_path.read_text().split() == ids:
+        return np.load(path)
+    resize_one = lambda i: cv2.resize(read_trimap(i), (size, size), interpolation=cv2.INTER_NEAREST)
+    with ThreadPoolExecutor(12) as ex:
+        arr = np.stack(list(ex.map(resize_one, ids))).astype(np.uint8)
+    np.save(path, arr)
+    ids_path.write_text("\n".join(ids) + "\n")
+    return arr
+
+
 def load_images(split: str, size: int) -> np.ndarray:
     path = C.CACHE_DIR / f"img_{split}_{size}.npy"
     if not path.exists() or not _cache_is_current(split, load_split(split)["image_id"].tolist()):

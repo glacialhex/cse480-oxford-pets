@@ -115,9 +115,16 @@ def augment(batch_uint8: torch.Tensor, min_area: float, jitter: float, gen: torc
     """Training input, done as one batched operation on the GPU:
     random resized crop (area share in [min_area, 1], aspect 3/4 to 4/3) to size x size, horizontal flip
     with probability 0.5, and brightness, contrast and saturation each scaled by a factor in [1-jitter, 1+jitter]."""
-    n, dev = batch_uint8.shape[0], batch_uint8.device
-    u = lambda lo, hi: lo + (hi - lo) * torch.rand(n, device=dev, generator=gen)
     x = batch_uint8.permute(0, 3, 1, 2).float().div_(255.0)
+    grid = F.affine_grid(crop_theta(x.shape[0], min_area, gen, x.device), [x.shape[0], 3, size, size],
+                         align_corners=False)
+    x = F.grid_sample(x, grid, mode="bilinear", padding_mode="reflection", align_corners=False)
+    return normalise(colour_jitter(x, jitter, gen))
+
+
+def crop_theta(n: int, min_area: float, gen: torch.Generator, dev) -> torch.Tensor:
+    """Affine matrices (n x 2 x 3) for a random resized crop with a random horizontal flip, for F.affine_grid."""
+    u = lambda lo, hi: lo + (hi - lo) * torch.rand(n, device=dev, generator=gen)
     area = u(min_area, 1.0)
     ratio = torch.exp(u(math.log(3 / 4), math.log(4 / 3)))
     w = torch.sqrt(area * ratio).clamp(max=1.0)   # crop width and height as a share of the image side
@@ -128,8 +135,13 @@ def augment(batch_uint8: torch.Tensor, min_area: float, jitter: float, gen: torc
     theta = torch.zeros(n, 2, 3, device=dev)
     theta[:, 0, 0], theta[:, 0, 2] = w * flip, cx
     theta[:, 1, 1], theta[:, 1, 2] = h, cy
-    grid = F.affine_grid(theta, [n, 3, size, size], align_corners=False)
-    x = F.grid_sample(x, grid, mode="bilinear", padding_mode="reflection", align_corners=False)
+    return theta
+
+
+def colour_jitter(x: torch.Tensor, jitter: float, gen: torch.Generator) -> torch.Tensor:
+    """Brightness, contrast and saturation of each image (floats in [0, 1]) scaled by factors in [1-j, 1+j]."""
+    n, dev = x.shape[0], x.device
+    u = lambda lo, hi: lo + (hi - lo) * torch.rand(n, device=dev, generator=gen)
     if jitter > 0:
         k = lambda: u(1 - jitter, 1 + jitter).view(n, 1, 1, 1)
         x = x * k()
@@ -139,7 +151,7 @@ def augment(batch_uint8: torch.Tensor, min_area: float, jitter: float, gen: torc
         grey = (0.299 * x[:, 0] + 0.587 * x[:, 1] + 0.114 * x[:, 2]).unsqueeze(1)
         x = (x - grey) * k() + grey
         x = x.clamp_(0.0, 1.0)
-    return normalise(x)
+    return x
 
 
 # ------------------------------------------------------------------ loops

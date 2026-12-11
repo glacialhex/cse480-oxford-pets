@@ -13,6 +13,10 @@ mrmr_selection==0.2.8
 psutil==7.2.2
 tqdm==4.70.1
 
+# Milestone 2: detection AP (box and mask) for the instance model
+torchmetrics==1.9.0
+pycocotools==2.0.11
+
 # tests (reference implementations are used only inside tests/)
 pytest==9.2.0
 scikit-image==0.26.0

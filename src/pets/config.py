@@ -63,6 +63,20 @@ M2_AUGMENTATION = {"weak": {"min_area": 0.6, "jitter": 0.1},
 
 MODELS_DIR = ROOT / "models"   # checkpoints (git-ignored)
 
+# ---------------------------------------------------------------- Milestone 2: segmentation
+SEG_SIZE = 256                 # images and trimaps resized to 256 x 256 (nearest neighbour for the masks)
+SEG_CLASSES = ("background", "pet", "border")
+# Semantic: DeepLabV3-ResNet50 (COCO-pretrained, VOC labels), new 3-class head, pixel-wise cross-entropy.
+SEM_SETTINGS = [{"trial": i, "seed": 600 + i, "lr": lr} for i, lr in enumerate((1e-4, 3e-4, 1e-3))]
+SEM_FIXED = {"batch_size": 16, "weight_decay": 1e-4, "augmentation": "weak"}
+SEM_MAX_EPOCHS, SEM_PATIENCE = 20, 4   # early stopping on VAL mean IoU
+# Instance: Mask R-CNN ResNet-50 FPN (COCO-pretrained), new 2-class heads (pet + background).
+# Target: one instance per image, mask = pet + border pixels of the trimap, box = the mask's extent.
+INS_SETTINGS = [{"trial": i, "seed": 700 + i, "lr": lr} for i, lr in enumerate((0.005, 0.02))]
+INS_FIXED = {"batch_size": 8, "weight_decay": 1e-4, "momentum": 0.9}
+INS_MAX_EPOCHS, INS_PATIENCE = 12, 3   # early stopping on VAL mask AP (0.5:0.95)
+INS_SCORE_THRESHOLD = 0.5      # detections kept for the pet-IoU comparison; AP uses every detection
+
 
 def ensure_dirs() -> None:
     for d in (CACHE_DIR, SPLITS_DIR, FEATURES_DIR, TABLES_DIR, FIGURES_DIR, LOGS_DIR):
