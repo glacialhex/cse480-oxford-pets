@@ -11,3 +11,6 @@ data/
 
 # intermediate report build
 report/*.html
+
+# model checkpoints (Milestone 2; large, rebuilt by training)
+models/

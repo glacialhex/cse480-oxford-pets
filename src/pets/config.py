@@ -32,6 +32,38 @@ BOVW_VOCAB_SIZES = (100, 200, 500)
 BOVW_MAX_DESC_PER_IMAGE = 200
 
 
+# ---------------------------------------------------------------- Milestone 2: classifiers
+# Fixed before any run. Every classifier trial, in both stages, shares this protocol.
+M2_CLASSIFIERS = ("resnet50", "swin_t", "convnext_tiny")  # convolutional, transformer, our choice
+M2_CACHE_SIZE = 256        # images are cached at 256 x 256 (aspect not kept, as in Milestone 1)
+M2_INPUT_SIZE = 224        # network input: random crops when training, the whole image resized when evaluating
+M2_MAX_EPOCHS = 15         # epoch budget
+M2_PATIENCE = 3            # early stopping: stop after 3 epochs without a better VAL accuracy
+M2_WARMUP_EPOCHS = 1       # linear warm-up, then cosine decay to 0 over the epoch budget
+M2_OPTIMISER = "AdamW"     # loss: cross-entropy with label smoothing; mixed precision (fp16) on CUDA
+
+# Stage 1 (Table 2.1): 8 trials per network, the same 8 settings for all three (same seed).
+M2_STAGE1_TRIALS = 8
+M2_STAGE1_SEED = 480
+M2_STAGE1_SPACE = {"lr": ("log", 1e-5, 1e-3), "weight_decay": ("log", 1e-4, 1e-1), "frozen_stages": ("choice", [0, 1, 2, 3])}
+M2_STAGE1_FIXED = {"batch_size": 64, "label_smoothing": 0.1, "dropout": 0.0, "augmentation": "medium"}
+
+# Stage 2 (Table 2.4): random search of at most 30 trials on the best network of stage 1.
+M2_STAGE2_TRIALS = 30
+M2_STAGE2_SEED = 481
+M2_STAGE2_SPACE = {"lr": ("log", 1e-5, 1e-3), "weight_decay": ("log", 1e-4, 1e-1),
+                   "frozen_stages": ("choice", [0, 1, 2, 3]), "batch_size": ("choice", [32, 64, 96]),
+                   "dropout": ("choice", [0.0, 0.1, 0.3, 0.5]), "label_smoothing": ("choice", [0.0, 0.05, 0.1, 0.2]),
+                   "augmentation": ("choice", ["weak", "medium", "strong"])}
+
+# Augmentation strength: minimum crop area (share of the image), colour jitter amount; horizontal flip always.
+M2_AUGMENTATION = {"weak": {"min_area": 0.6, "jitter": 0.1},
+                   "medium": {"min_area": 0.35, "jitter": 0.2},
+                   "strong": {"min_area": 0.15, "jitter": 0.4}}
+
+MODELS_DIR = ROOT / "models"   # checkpoints (git-ignored)
+
+
 def ensure_dirs() -> None:
     for d in (CACHE_DIR, SPLITS_DIR, FEATURES_DIR, TABLES_DIR, FIGURES_DIR, LOGS_DIR):
         d.mkdir(parents=True, exist_ok=True)

@@ -132,10 +132,10 @@ def build_image_cache(sizes: tuple[int, ...] = C.ALL_RESOLUTIONS, workers: int =
             arr = np.stack([r[k] for r in results]).astype(np.uint8)
             np.save(C.CACHE_DIR / f"img_{split}_{s}.npy", arr)
         if not _ids_path(split).exists():
-            # sizes not rebuilt here were built for an older list; drop them so they cannot be mixed in
-            for s in C.ALL_RESOLUTIONS:
-                if s not in todo:
-                    (C.CACHE_DIR / f"img_{split}_{s}.npy").unlink(missing_ok=True)
+            # any other cached size of this split was built for an older list; drop it so it cannot be mixed in
+            for path in C.CACHE_DIR.glob(f"img_{split}_*.npy"):
+                if path.stem.rsplit("_", 1)[1] not in {str(s) for s in todo}:
+                    path.unlink()
             _ids_path(split).write_text("\n".join(ids) + "\n")
 
 
