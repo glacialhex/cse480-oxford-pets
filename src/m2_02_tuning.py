@@ -6,6 +6,9 @@ augmentation strength (src/pets/config.py). Same protocol as step 1 otherwise. T
 
 Writes results/logs/m2_stage2/, results/tables/m2_stage2_trials.csv, results/logs/m2_stage2_choice.json and
 checkpoints to models/stage2/ (git-ignored). Finished trials are skipped, so the step can be restarted.
+
+If the best of the 30 trials peaks in the last epochs of the 15-epoch budget, its setting is trained once more
+with 30 epochs (trial 30, same seed) and the better of the two on VAL is chosen (config.EXTEND_WITHIN).
 """
 from pets import config as C
 from pets.classify import pick_best, sample_trials
@@ -23,12 +26,22 @@ if __name__ == "__main__":
     run_trials("stage2", model, trials, data, dev, out, C.MODELS_DIR / "stage2")
 
     records = load_records(out)
+    if len(records) >= C.M2_STAGE2_TRIALS:
+        best = pick_best([r for r in records if r["params"]["trial"] < C.M2_STAGE2_TRIALS])
+        if best["best_epoch"] > C.M2_MAX_EPOCHS - C.EXTEND_WITHIN:
+            longer = {**best["params"], "trial": C.M2_STAGE2_TRIALS, "extends": best["params"]["trial"]}
+            print(f"trial {best['params']['trial']} peaked at epoch {best['best_epoch']} of {C.M2_MAX_EPOCHS}: "
+                  f"training it again with {C.EXTEND_FACTOR * C.M2_MAX_EPOCHS} epochs", flush=True)
+            run_trials("stage2", model, [longer], data, dev, out, C.MODELS_DIR / "stage2",
+                       max_epochs=C.EXTEND_FACTOR * C.M2_MAX_EPOCHS)
+            records = load_records(out)
     summarise(records).to_csv(C.TABLES_DIR / "m2_stage2_trials.csv", index=False)
-    if len(records) == C.M2_STAGE2_TRIALS:
+    if len(records) >= C.M2_STAGE2_TRIALS:
         best = pick_best(records)
         save_json({"model": model, "trials": trials, "best_trial": best["params"]["trial"],
                    "best_params": best["params"], "best_val_acc": best["val_acc"], "best_val_f1": best["val_f1"],
-                   "rule": "highest VAL accuracy, then VAL macro-F1, then lower trial"},
+                   "rule": "highest VAL accuracy, then VAL macro-F1, then lower trial; the best of the 30 trials is "
+                           "trained again with 30 epochs if it peaked in the last 2 of its 15"},
                   C.LOGS_DIR / "m2_stage2_choice.json")
         print(f"chosen: trial {best['params']['trial']} (VAL acc {best['val_acc']:.4f})")
     else:

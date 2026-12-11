@@ -40,6 +40,10 @@ M2_INPUT_SIZE = 224        # network input: random crops when training, the whol
 M2_MAX_EPOCHS = 15         # epoch budget
 M2_PATIENCE = 3            # early stopping: stop after 3 epochs without a better VAL accuracy
 M2_WARMUP_EPOCHS = 1       # linear warm-up, then cosine decay to 0 over the epoch budget
+# Longer schedule: if the chosen setting of a search reaches its best VAL score in the last EXTEND_WITHIN epochs
+# of its budget (still improving when the budget ran out), the same setting is trained once more with
+# EXTEND_FACTOR times the epochs, and VAL decides between the two runs. Used by steps 2, 4 and 5.
+EXTEND_WITHIN, EXTEND_FACTOR = 2, 2
 M2_OPTIMISER = "AdamW"     # loss: cross-entropy with label smoothing; mixed precision (fp16) on CUDA
 
 # Stage 1 (Table 2.1): 8 trials per network, the same 8 settings for all three (same seed).

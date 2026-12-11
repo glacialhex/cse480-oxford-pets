@@ -121,7 +121,8 @@ def summarise(records: list[dict]) -> pd.DataFrame:
                      "epochs_run": r["epochs_run"], "best_epoch": r["best_epoch"], "val_acc": r["val_acc"],
                      "val_f1": r["val_f1"], "val_loss": r["val_loss"], "train_s": r["train_s"],
                      "peak_gpu_mb": r["peak_gpu_mb"], "params_total": r["params_total"],
-                     "params_trainable": r["params_trainable"], "checkpoint_mb": r["checkpoint_mb"]})
+                     "params_trainable": r["params_trainable"], "checkpoint_mb": r["checkpoint_mb"],
+                     "max_epochs": r.get("max_epochs"), "extends": r["params"].get("extends")})
     df = pd.DataFrame(rows).sort_values(["model", "trial"]).reset_index(drop=True)
     best = {m: pick_best([r for r in records if r["model"] == m])["params"]["trial"] for m in df.model.unique()}
     df["chosen"] = [best[m] == t for m, t in zip(df.model, df.trial)]

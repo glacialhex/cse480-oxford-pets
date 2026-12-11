@@ -22,29 +22,44 @@ if __name__ == "__main__":
     dev = device()
     data = seg_data(dev)
     out, info = C.LOGS_DIR / "m2_instance", run_info()
-    for s in C.INS_SETTINGS:
-        p = {**s, **C.INS_FIXED}
+
+    def run(p, max_epochs):
         path = record_path(out, "maskrcnn", p["trial"])
         if path.exists():
-            continue
-        print(f"instance trial {p['trial']}: lr={p['lr']}", flush=True)
-        r = train_instance(p, data, dev, C.INS_MAX_EPOCHS, C.INS_PATIENCE,
-                           ckpt_path=C.MODELS_DIR / "instance" / f"maskrcnn_t{p['trial']:02d}.pt",
-                           log=lambda t: print(t, flush=True))
+            return
+        print(f"instance trial {p['trial']}: lr={p['lr']}, {max_epochs} epochs", flush=True)
+        r = train_instance(p, data, dev, max_epochs, C.INS_PATIENCE,
+                    ckpt_path=C.MODELS_DIR / "instance" / f"maskrcnn_t{p['trial']:02d}.pt",
+                    log=lambda t: print(t, flush=True))
         r.update(model="maskrcnn_resnet50_fpn", weights=str(INS_WEIGHTS), weights_url=INS_WEIGHTS.url, run=info,
-                 max_epochs=C.INS_MAX_EPOCHS, patience=C.INS_PATIENCE,
+                 max_epochs=max_epochs, patience=C.INS_PATIENCE,
                  train_images=len(data["Mtr"]), val_images=len(data["Mva"]), excluded=data["excluded"])
         write_record(path, r)
-    recs = load_records(out)
-    rows = [{"trial": r["params"]["trial"], "lr": r["params"]["lr"], "epochs_run": r["epochs_run"],
-             "best_epoch": r["best_epoch"], **{k: v for k, v in r["best"].items() if k.startswith("val_")},
-             "train_s": r["train_s"], "peak_gpu_mb": r["peak_gpu_mb"]} for r in recs]
-    df = pd.DataFrame(rows).sort_values("trial")
-    best = df.sort_values(["val_mask_ap", "trial"], ascending=[False, True]).iloc[0]
-    df["chosen"] = df.trial == best.trial
+
+    def table(recs):
+        rows = [{"trial": r["params"]["trial"], "lr": r["params"]["lr"], "max_epochs": r["max_epochs"],
+                 "extends": r["params"].get("extends"), "epochs_run": r["epochs_run"], "best_epoch": r["best_epoch"],
+                 **{k: v for k, v in r["best"].items() if k.startswith("val_")},
+                 "train_s": r["train_s"], "peak_gpu_mb": r["peak_gpu_mb"]} for r in recs]
+        df = pd.DataFrame(rows).sort_values("trial").reset_index(drop=True)
+        best = df.sort_values(["val_mask_ap", "trial"], ascending=[False, True]).iloc[0]
+        df["chosen"] = df.trial == best.trial
+        return df, best
+
+    for s in C.INS_SETTINGS:
+        run({**s, **C.INS_FIXED}, C.INS_MAX_EPOCHS)
+    # longer schedule if the chosen setting was still improving when its budget ran out (config.EXTEND_WITHIN)
+    n = len(C.INS_SETTINGS)
+    _, best = table([r for r in load_records(out) if r["params"]["trial"] < n])
+    if best.best_epoch > C.INS_MAX_EPOCHS - C.EXTEND_WITHIN:
+        s = next(s for s in C.INS_SETTINGS if s["trial"] == best.trial)
+        run({**s, **C.INS_FIXED, "trial": n, "extends": int(best.trial)}, C.EXTEND_FACTOR * C.INS_MAX_EPOCHS)
+
+    df, best = table(load_records(out))
     df.to_csv(C.TABLES_DIR / "m2_instance_trials.csv", index=False)
-    if len(recs) == len(C.INS_SETTINGS):
-        save_json({"best_trial": int(best.trial), "lr": float(best.lr), "best_epoch": int(best.best_epoch),
-                   "val_mask_ap": float(best.val_mask_ap), "rule": "highest VAL mask AP (0.5:0.95), then lower trial"},
-                  C.LOGS_DIR / "m2_instance_choice.json")
+    save_json({"best_trial": int(best.trial), "lr": float(best.lr), "max_epochs": int(best.max_epochs),
+               "best_epoch": int(best.best_epoch), "val_mask_ap": float(best.val_mask_ap),
+               "rule": "highest VAL mask AP (0.5:0.95), then lower trial; a longer schedule of the best setting is trained if "
+                       "that setting peaked in the last epochs of its budget"},
+              C.LOGS_DIR / "m2_instance_choice.json")
     print(df.to_string(index=False))
