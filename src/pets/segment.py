@@ -139,10 +139,21 @@ def train_semantic(p: dict, data: dict, dev: torch.device, max_epochs: int, pati
 
 # ------------------------------------------------------------------ instance segmentation
 def build_instance(pretrained: bool = True, size: int = C.SEG_SIZE) -> torch.nn.Module:
-    """Mask R-CNN ResNet-50 FPN with new box and mask predictors for 2 classes (background, pet). Its own
-    transform keeps the 256 px input size (min_size = max_size = 256) and normalises with ImageNet statistics."""
-    model = tv.models.detection.maskrcnn_resnet50_fpn(weights=INS_WEIGHTS if pretrained else None,
-                                                      weights_backbone=None, min_size=size, max_size=size)
+    """Mask R-CNN ResNet-50 FPN with new box and mask predictors for 2 classes (background, pet).
+
+    Built exactly as torchvision builds the pretrained model (frozen BatchNorm with eps 0, stem and layer1
+    frozen, layer2-4 trainable) whether or not the COCO weights are loaded, so a saved checkpoint loads into
+    a model built with pretrained=False. Its own transform keeps the 256 px input (min_size = max_size = 256)
+    and normalises with ImageNet statistics."""
+    from torchvision.models.detection._utils import overwrite_eps
+    from torchvision.models.detection.backbone_utils import _resnet_fpn_extractor
+    from torchvision.ops.misc import FrozenBatchNorm2d
+
+    backbone = _resnet_fpn_extractor(tv.models.resnet50(weights=None, norm_layer=FrozenBatchNorm2d), 3)
+    model = tv.models.detection.MaskRCNN(backbone, num_classes=91, min_size=size, max_size=size)
+    if pretrained:
+        model.load_state_dict(INS_WEIGHTS.get_state_dict(progress=True, check_hash=True))
+    overwrite_eps(model, 0.0)
     model.roi_heads.box_predictor = FastRCNNPredictor(model.roi_heads.box_predictor.cls_score.in_features, 2)
     model.roi_heads.mask_predictor = MaskRCNNPredictor(256, 256, 2)
     return model

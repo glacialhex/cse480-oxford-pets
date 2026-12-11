@@ -51,3 +51,20 @@ def test_seg_augment_moves_image_and_mask_together():
     inner[:, :, [0, -1]] = False
     agree = (cls_from_red == ma)[inner].float().mean().item()
     assert agree > 0.97   # only pixels on class edges can differ (bilinear versus nearest)
+
+
+def test_checkpoints_reload_into_models_built_without_weights():
+    from pets.segment import build_instance, build_semantic
+
+    for build in (build_semantic, build_instance):
+        a, b = build(pretrained=False), build(pretrained=False)
+        b.load_state_dict(a.state_dict())   # strict: same keys and shapes
+
+
+def test_instance_model_keeps_torchvision_frozen_layout():
+    from pets.segment import build_instance
+
+    body = build_instance(pretrained=False).backbone.body
+    assert not any(p.requires_grad for p in body.layer1.parameters())
+    assert all(p.requires_grad for p in body.layer2.parameters())
+    assert type(body.bn1).__name__ == "FrozenBatchNorm2d"
