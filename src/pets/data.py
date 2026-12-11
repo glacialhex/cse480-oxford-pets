@@ -99,23 +99,48 @@ def _load_resized(image_id: str, sizes: tuple[int, ...]) -> list[np.ndarray]:
     return [resize(img, s) for s in sizes]
 
 
+def _ids_path(split: str):
+    return C.CACHE_DIR / f"img_{split}_ids.txt"
+
+
+def _cache_is_current(split: str, ids: list[str]) -> bool:
+    """The cached arrays of a split are valid only for the exact image list (and order) they were built from."""
+    path = _ids_path(split)
+    return path.exists() and path.read_text().split() == ids
+
+
 def build_image_cache(sizes: tuple[int, ...] = C.ALL_RESOLUTIONS, workers: int = 12) -> None:
-    """Decode every image once and store uint8 arrays per split and resolution."""
+    """Decode every image once and store uint8 arrays per split and resolution.
+
+    Each split's arrays are stored with the image ids they hold (img_<split>_ids.txt). If the split
+    file lists other images or another order (a new seed or VAL share), every array of that split
+    is rebuilt, so cached rows always match the rows and labels of splits/<split>.csv.
+    """
     C.CACHE_DIR.mkdir(parents=True, exist_ok=True)
     for split in C.SPLITS:
-        todo = [s for s in sizes if not (C.CACHE_DIR / f"img_{split}_{s}.npy").exists()]
+        ids = load_split(split)["image_id"].tolist()
+        if _cache_is_current(split, ids):
+            todo = [s for s in sizes if not (C.CACHE_DIR / f"img_{split}_{s}.npy").exists()]
+        else:
+            todo = list(sizes)
+            _ids_path(split).unlink(missing_ok=True)
         if not todo:
             continue
-        ids = load_split(split)["image_id"].tolist()
         with ThreadPoolExecutor(workers) as ex:
             results = list(ex.map(lambda i: _load_resized(i, tuple(todo)), ids))
         for k, s in enumerate(todo):
             arr = np.stack([r[k] for r in results]).astype(np.uint8)
             np.save(C.CACHE_DIR / f"img_{split}_{s}.npy", arr)
+        if not _ids_path(split).exists():
+            # sizes not rebuilt here were built for an older list; drop them so they cannot be mixed in
+            for s in C.ALL_RESOLUTIONS:
+                if s not in todo:
+                    (C.CACHE_DIR / f"img_{split}_{s}.npy").unlink(missing_ok=True)
+            _ids_path(split).write_text("\n".join(ids) + "\n")
 
 
 def load_images(split: str, size: int) -> np.ndarray:
     path = C.CACHE_DIR / f"img_{split}_{size}.npy"
-    if not path.exists():
-        build_image_cache()
+    if not path.exists() or not _cache_is_current(split, load_split(split)["image_id"].tolist()):
+        build_image_cache(tuple(sorted(set(C.ALL_RESOLUTIONS) | {size}, reverse=True)))
     return np.load(path)
