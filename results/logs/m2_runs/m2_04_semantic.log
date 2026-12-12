@@ -1,0 +1,92 @@
+semantic trial 0: lr=0.0001, 20 epochs
+
+  epoch  1  train loss 0.5174  VAL mIoU 0.7700 pixel acc 0.9210  48.9s
+  epoch  2  train loss 0.2341  VAL mIoU 0.7800 pixel acc 0.9235  47.9s
+  epoch  3  train loss 0.1995  VAL mIoU 0.7922 pixel acc 0.9292  48.0s
+  epoch  4  train loss 0.1826  VAL mIoU 0.7904 pixel acc 0.9284  47.9s
+  epoch  5  train loss 0.1752  VAL mIoU 0.7984 pixel acc 0.9323  48.0s
+  epoch  6  train loss 0.1588  VAL mIoU 0.7996 pixel acc 0.9326  48.0s
+  epoch  7  train loss 0.1503  VAL mIoU 0.8034 pixel acc 0.9352  48.0s
+  epoch  8  train loss 0.1433  VAL mIoU 0.8023 pixel acc 0.9334  48.3s
+  epoch  9  train loss 0.1381  VAL mIoU 0.7988 pixel acc 0.9326  48.0s
+  epoch 10  train loss 0.1354  VAL mIoU 0.8060 pixel acc 0.9358  48.0s
+  epoch 11  train loss 0.1305  VAL mIoU 0.8081 pixel acc 0.9375  48.0s
+  epoch 12  train loss 0.1253  VAL mIoU 0.8074 pixel acc 0.9355  48.0s
+  epoch 13  train loss 0.1220  VAL mIoU 0.8084 pixel acc 0.9371  48.0s
+  epoch 14  train loss 0.1181  VAL mIoU 0.8099 pixel acc 0.9372  48.0s
+  epoch 15  train loss 0.1165  VAL mIoU 0.8102 pixel acc 0.9381  48.0s
+  epoch 16  train loss 0.1127  VAL mIoU 0.8096 pixel acc 0.9378  47.9s
+  epoch 17  train loss 0.1111  VAL mIoU 0.8097 pixel acc 0.9381  47.9s
+  epoch 18  train loss 0.1101  VAL mIoU 0.8102 pixel acc 0.9378  48.0s
+  epoch 19  train loss 0.1095  VAL mIoU 0.8105 pixel acc 0.9382  48.0s
+  epoch 20  train loss 0.1091  VAL mIoU 0.8102 pixel acc 0.9376  48.0s
+semantic trial 1: lr=0.0003, 20 epochs
+  epoch  1  train loss 0.4621  VAL mIoU 0.7361 pixel acc 0.9033  48.0s
+  epoch  2  train loss 0.2635  VAL mIoU 0.7700 pixel acc 0.9178  48.0s
+  epoch  3  train loss 0.2369  VAL mIoU 0.7577 pixel acc 0.9166  47.9s
+  epoch  4  train loss 0.2100  VAL mIoU 0.7743 pixel acc 0.9196  48.0s
+  epoch  5  train loss 0.2033  VAL mIoU 0.7821 pixel acc 0.9252  48.0s
+  epoch  6  train loss 0.1816  VAL mIoU 0.7876 pixel acc 0.9256  48.0s
+  epoch  7  train loss 0.1763  VAL mIoU 0.7818 pixel acc 0.9241  48.0s
+  epoch  8  train loss 0.1724  VAL mIoU 0.7894 pixel acc 0.9275  48.0s
+  epoch  9  train loss 0.1621  VAL mIoU 0.7893 pixel acc 0.9285  47.9s
+  epoch 10  train loss 0.1581  VAL mIoU 0.7985 pixel acc 0.9318  48.0s
+  epoch 11  train loss 0.1433  VAL mIoU 0.8045 pixel acc 0.9342  48.3s
+  epoch 12  train loss 0.1359  VAL mIoU 0.8046 pixel acc 0.9353  48.0s
+  epoch 13  train loss 0.1331  VAL mIoU 0.8060 pixel acc 0.9362  48.0s
+  epoch 14  train loss 0.1268  VAL mIoU 0.8084 pixel acc 0.9364  48.0s
+  epoch 15  train loss 0.1236  VAL mIoU 0.8101 pixel acc 0.9377  48.0s
+  epoch 16  train loss 0.1207  VAL mIoU 0.8098 pixel acc 0.9380  48.0s
+  epoch 17  train loss 0.1188  VAL mIoU 0.8097 pixel acc 0.9378  48.0s
+  epoch 18  train loss 0.1167  VAL mIoU 0.8100 pixel acc 0.9381  48.0s
+  epoch 19  train loss 0.1157  VAL mIoU 0.8096 pixel acc 0.9378  48.0s
+semantic trial 2: lr=0.001, 20 epochs
+  epoch  1  train loss 0.4121  VAL mIoU 0.5960 pixel acc 0.8107  48.0s
+  epoch  2  train loss 0.3483  VAL mIoU 0.6981 pixel acc 0.8823  48.0s
+  epoch  3  train loss 0.2872  VAL mIoU 0.7242 pixel acc 0.8971  48.2s
+  epoch  4  train loss 0.2718  VAL mIoU 0.7057 pixel acc 0.8857  48.0s
+  epoch  5  train loss 0.2618  VAL mIoU 0.7348 pixel acc 0.8989  47.9s
+  epoch  6  train loss 0.2382  VAL mIoU 0.7503 pixel acc 0.9091  48.0s
+  epoch  7  train loss 0.2316  VAL mIoU 0.7566 pixel acc 0.9128  48.0s
+  epoch  8  train loss 0.2145  VAL mIoU 0.7670 pixel acc 0.9185  48.0s
+  epoch  9  train loss 0.2061  VAL mIoU 0.7726 pixel acc 0.9190  47.9s
+  epoch 10  train loss 0.1915  VAL mIoU 0.7787 pixel acc 0.9243  47.9s
+  epoch 11  train loss 0.1815  VAL mIoU 0.7795 pixel acc 0.9229  48.0s
+  epoch 12  train loss 0.1798  VAL mIoU 0.7792 pixel acc 0.9239  48.0s
+  epoch 13  train loss 0.1656  VAL mIoU 0.7896 pixel acc 0.9284  48.0s
+  epoch 14  train loss 0.1589  VAL mIoU 0.7917 pixel acc 0.9289  48.0s
+  epoch 15  train loss 0.1484  VAL mIoU 0.7959 pixel acc 0.9318  48.0s
+  epoch 16  train loss 0.1435  VAL mIoU 0.7982 pixel acc 0.9326  50.3s
+  epoch 17  train loss 0.1405  VAL mIoU 0.7998 pixel acc 0.9331  48.2s
+  epoch 18  train loss 0.1373  VAL mIoU 0.8014 pixel acc 0.9340  48.2s
+  epoch 19  train loss 0.1359  VAL mIoU 0.8014 pixel acc 0.9338  48.3s
+  epoch 20  train loss 0.1352  VAL mIoU 0.8009 pixel acc 0.9338  48.3s
+semantic trial 3: lr=0.0001, 40 epochs
+  epoch  1  train loss 0.5174  VAL mIoU 0.7707 pixel acc 0.9212  48.3s
+  epoch  2  train loss 0.2344  VAL mIoU 0.7815 pixel acc 0.9241  48.9s
+  epoch  3  train loss 0.2035  VAL mIoU 0.7938 pixel acc 0.9296  48.3s
+  epoch  4  train loss 0.1818  VAL mIoU 0.7945 pixel acc 0.9300  47.9s
+  epoch  5  train loss 0.1757  VAL mIoU 0.7999 pixel acc 0.9328  48.0s
+  epoch  6  train loss 0.1614  VAL mIoU 0.7976 pixel acc 0.9314  47.9s
+  epoch  7  train loss 0.1520  VAL mIoU 0.8036 pixel acc 0.9348  48.0s
+  epoch  8  train loss 0.1466  VAL mIoU 0.8001 pixel acc 0.9323  48.0s
+  epoch  9  train loss 0.1506  VAL mIoU 0.7901 pixel acc 0.9269  47.9s
+  epoch 10  train loss 0.1456  VAL mIoU 0.8003 pixel acc 0.9339  48.0s
+  epoch 11  train loss 0.1367  VAL mIoU 0.8053 pixel acc 0.9351  48.0s
+  epoch 12  train loss 0.1315  VAL mIoU 0.8019 pixel acc 0.9330  48.0s
+  epoch 13  train loss 0.1349  VAL mIoU 0.7962 pixel acc 0.9320  48.0s
+  epoch 14  train loss 0.1298  VAL mIoU 0.8085 pixel acc 0.9374  48.1s
+  epoch 15  train loss 0.1229  VAL mIoU 0.8077 pixel acc 0.9368  48.0s
+  epoch 16  train loss 0.1183  VAL mIoU 0.8076 pixel acc 0.9362  47.9s
+  epoch 17  train loss 0.1162  VAL mIoU 0.8080 pixel acc 0.9368  48.0s
+  epoch 18  train loss 0.1125  VAL mIoU 0.8095 pixel acc 0.9368  48.0s
+  epoch 19  train loss 0.1099  VAL mIoU 0.8103 pixel acc 0.9387  48.0s
+  epoch 20  train loss 0.1070  VAL mIoU 0.8087 pixel acc 0.9373  48.0s
+  epoch 21  train loss 0.1084  VAL mIoU 0.8092 pixel acc 0.9374  47.9s
+  epoch 22  train loss 0.1035  VAL mIoU 0.8094 pixel acc 0.9384  48.0s
+  epoch 23  train loss 0.1019  VAL mIoU 0.8086 pixel acc 0.9371  48.0s
+ trial     lr  max_epochs  extends  epochs_run  best_epoch  val_iou_background  val_iou_pet  val_iou_border  val_miou  val_pixel_acc     train_s  peak_gpu_mb  chosen
+     0 0.0001          20      NaN          20          19            0.944824     0.894535        0.592230  0.810530       0.938184  960.641913  3777.967773    True
+     1 0.0003          20      NaN          19          15            0.943458     0.894823        0.592064  0.810115       0.937699  911.790742  3779.217773   False
+     2 0.0010          20      NaN          20          18            0.939663     0.884798        0.579763  0.801408       0.933961  963.012631  3779.217773   False
+     3 0.0001          40      0.0          23          19            0.944856     0.895412        0.590637  0.810302       0.938654 1104.756940  3779.217773   False

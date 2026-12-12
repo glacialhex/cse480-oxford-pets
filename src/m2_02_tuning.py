@@ -9,6 +9,8 @@ checkpoints to models/stage2/ (git-ignored). Finished trials are skipped, so the
 
 If the best of the 30 trials peaks in the last epochs of the 15-epoch budget, its setting is trained once more
 with 30 epochs (trial 30, same seed) and the better of the two on VAL is chosen (config.EXTEND_WITHIN).
+That run would be a 31st trial, above the project's limit of 30. It did not trigger in the reported results; if it does
+in a rerun, m2_13_report.py stops so that the trial count can be dealt with first.
 """
 from pets import config as C
 from pets.classify import pick_best, sample_trials

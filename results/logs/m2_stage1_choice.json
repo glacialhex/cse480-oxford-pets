@@ -1,0 +1,104 @@
+{
+  "trials": [
+    {
+      "trial": 0,
+      "seed": 48000,
+      "lr": 0.000304,
+      "weight_decay": 0.00725,
+      "frozen_stages": 2,
+      "batch_size": 64,
+      "label_smoothing": 0.1,
+      "dropout": 0.0,
+      "augmentation": "medium"
+    },
+    {
+      "trial": 1,
+      "seed": 48001,
+      "lr": 0.000896,
+      "weight_decay": 0.0158,
+      "frozen_stages": 1,
+      "batch_size": 64,
+      "label_smoothing": 0.1,
+      "dropout": 0.0,
+      "augmentation": "medium"
+    },
+    {
+      "trial": 2,
+      "seed": 48002,
+      "lr": 4.97e-05,
+      "weight_decay": 0.00273,
+      "frozen_stages": 1,
+      "batch_size": 64,
+      "label_smoothing": 0.1,
+      "dropout": 0.0,
+      "augmentation": "medium"
+    },
+    {
+      "trial": 3,
+      "seed": 48003,
+      "lr": 0.000697,
+      "weight_decay": 0.0836,
+      "frozen_stages": 3,
+      "batch_size": 64,
+      "label_smoothing": 0.1,
+      "dropout": 0.0,
+      "augmentation": "medium"
+    },
+    {
+      "trial": 4,
+      "seed": 48004,
+      "lr": 4.21e-05,
+      "weight_decay": 0.0043,
+      "frozen_stages": 3,
+      "batch_size": 64,
+      "label_smoothing": 0.1,
+      "dropout": 0.0,
+      "augmentation": "medium"
+    },
+    {
+      "trial": 5,
+      "seed": 48005,
+      "lr": 0.000166,
+      "weight_decay": 0.00233,
+      "frozen_stages": 1,
+      "batch_size": 64,
+      "label_smoothing": 0.1,
+      "dropout": 0.0,
+      "augmentation": "medium"
+    },
+    {
+      "trial": 6,
+      "seed": 48006,
+      "lr": 1.01e-05,
+      "weight_decay": 0.000622,
+      "frozen_stages": 3,
+      "batch_size": 64,
+      "label_smoothing": 0.1,
+      "dropout": 0.0,
+      "augmentation": "medium"
+    },
+    {
+      "trial": 7,
+      "seed": 48007,
+      "lr": 0.00022,
+      "weight_decay": 0.0781,
+      "frozen_stages": 2,
+      "batch_size": 64,
+      "label_smoothing": 0.1,
+      "dropout": 0.0,
+      "augmentation": "medium"
+    }
+  ],
+  "best_trial": {
+    "resnet50": 4,
+    "swin_t": 7,
+    "convnext_tiny": 2
+  },
+  "best_val_acc": {
+    "resnet50": 0.9442934782608695,
+    "swin_t": 0.9375,
+    "convnext_tiny": 0.9538043478260869
+  },
+  "best_model": "convnext_tiny",
+  "rule": "highest VAL accuracy, then VAL macro-F1, then lower trial"
+}

@@ -1,0 +1,17 @@
+{
+  "hardware": "NVIDIA GeForce RTX 3060",
+  "amp": true,
+  "run": {
+    "commit": "858191224ecabfe54c86b25d9494bb4170f27550",
+    "uncommitted_changes": false,
+    "python": "3.12.6",
+    "torch": "2.15.0+cu132",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "cpu": "Intel64 Family 6 Model 79 Stepping 1, GenuineIntel",
+    "argv": [
+      "src\\m2_03_evaluate_test.py"
+    ],
+    "gpu": "NVIDIA GeForce RTX 3060"
+  },
+  "m1_note": "M1 size_mb is the stored TRAIN feature matrix the K-NN keeps; its time is backbone extraction + K-NN query per image, both measured here"
+}

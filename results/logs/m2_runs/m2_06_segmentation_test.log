@@ -1,0 +1,3 @@
+semantic TEST: {'iou_background': 0.9454, 'iou_pet': 0.8955, 'iou_border': 0.6215, 'miou': 0.8208, 'pixel_acc': 0.9393} 4.77 ms/img
+instance TEST: {'box_ap': 0.8024, 'box_ap50': 0.9867, 'mask_ap': 0.8312, 'mask_ap50': 0.9888} 25.67 ms/img
+pet region IoU on TEST: {'semantic': {'dataset_iou': 0.9257275334705067, 'mean_image_iou': 0.9187744460242264, 'median_image_iou': 0.9336263181804488}, 'instance': {'dataset_iou': 0.9128634587374215, 'mean_image_iou': 0.9075606846613601, 'median_image_iou': 0.9219343138204745}, 'images_without_detection': 2, 'semantic_wins': 2703}

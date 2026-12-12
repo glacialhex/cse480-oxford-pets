@@ -1,0 +1,10 @@
+stage 1 best   resnet50       TEST acc 0.9362  F1 0.9352  0.83 ms/img
+stage 1 best   swin_t         TEST acc 0.9357  F1 0.9345  1.45 ms/img
+stage 1 best   convnext_tiny  TEST acc 0.9384  F1 0.9376  1.09 ms/img
+stage 2 tuned  convnext_tiny  TEST acc 0.9398  F1 0.9387  1.09 ms/img
+          method                network  val_acc  test_acc  test_f1  ms_per_image_batch64
+    stage 1 best               resnet50 0.944293  0.936222 0.935154              0.829733
+    stage 1 best                 swin_t 0.937500  0.935677 0.934469              1.453449
+    stage 1 best          convnext_tiny 0.953804  0.938403 0.937614              1.093870
+   stage 2 tuned          convnext_tiny 0.959239  0.939766 0.938725              1.090559
+Milestone 1 best swin_t (frozen) + K-NN 0.898098  0.901608 0.899144              3.961080

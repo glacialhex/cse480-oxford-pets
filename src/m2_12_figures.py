@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import cv2
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import numpy as np
 import pandas as pd
 import torch
@@ -16,7 +17,7 @@ from matplotlib.patches import FancyBboxPatch, Patch
 
 from pets import config as C
 from pets.classify import build_classifier, freeze
-from pets.data import load_split
+from pets.data import load_images, load_masks, load_split
 from pets.features import dictionary
 from pets.segment import build_instance, build_semantic
 from pets.trials import load_records
@@ -193,7 +194,7 @@ def fig_classifier_curves(settings):
         b.plot(cv.epoch, 100 * cv.train_acc, "o-", ms=2.5, label="TRAIN (augmented)")
         b.plot(cv.epoch, 100 * cv.val_acc, "s-", ms=2.5, label="VAL")
         b.axvline(r["best_epoch"], color="#888888", ls=":", lw=0.9)
-        b.set_xlabel("epoch")
+        b.set_xlabel("epoch"), b.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
         b.set_ylim(min(80, 100 * cv.val_acc.min() - 2), 100.5)
     axes[0, 0].set_ylabel("loss (cross-entropy)")
     axes[1, 0].set_ylabel("accuracy (%)")
@@ -227,6 +228,7 @@ def fig_segmentation_curves():
     for r in sorted(sem, key=lambda r: r["params"]["trial"]):
         cv = pd.DataFrame(r["curves"])
         lab = f"lr {r['params']['lr']:g}" + (" (chosen)" if r["params"]["trial"] == cs["best_trial"] else "")
+        lab += f", {r['max_epochs']}-epoch budget" if r["params"].get("extends") is not None else ""
         axes[0].plot(cv.epoch, cv.train_loss, "o-", ms=2.5, label=lab)
         axes[1].plot(cv.epoch, 100 * cv.val_miou, "o-", ms=2.5, label=lab)
     for r in sorted(ins, key=lambda r: r["params"]["trial"]):
@@ -238,6 +240,7 @@ def fig_segmentation_curves():
     for ax, t, y in zip(axes, ["DeepLabV3: TRAIN loss", "DeepLabV3: VAL mean IoU", "Mask R-CNN: TRAIN loss (sum)",
                                "Mask R-CNN: VAL AP 0.5:0.95"], ["pixel cross-entropy", "mean IoU (%)", "multi-task loss", "AP (%)"]):
         ax.set_title(t), ax.set_xlabel("epoch"), ax.set_ylabel(y), ax.legend(fontsize=6.5)
+        ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     fig.tight_layout()
     fig.savefig(F / "fig_2_2_segmentation_curves.png")
     plt.close(fig)
@@ -389,6 +392,26 @@ def fig_segmentation_examples():
     plt.close(fig)
 
 
+def fig_label_errors():
+    """TEST images whose trimap is wrong: pet and background swapped, or no pet pixel at all."""
+    per = pd.read_csv(C.TABLES_DIR / "m2_seg_pet_iou_test.csv").set_index("image_id")
+    ids = load_split("test")["image_id"].tolist()
+    X, M = load_images("test", C.SEG_SIZE), load_masks("test", C.SEG_SIZE)
+    cmap = matplotlib.colors.ListedColormap(["#2b2b2b", "#f0c05a", "#d9534f"])
+    show = ["Maine_Coon_268", "Persian_268", "Persian_273", "Egyptian_Mau_20", "saint_bernard_60"]
+    fig, axes = plt.subplots(2, len(show), figsize=(1.5 * len(show), 3.5))
+    for j, iid in enumerate(show):
+        i = ids.index(iid)
+        axes[0, j].imshow(X[i]), axes[1, j].imshow(M[i], cmap=cmap, vmin=0, vmax=2, interpolation="nearest")
+        axes[0, j].set_title(iid.replace("_", " "), fontsize=7)
+        axes[1, j].set_title(f"IoU {per.loc[iid, 'semantic_iou']:.2f} / {per.loc[iid, 'instance_iou']:.2f}"
+                             if iid in per.index else "excluded", fontsize=7)
+        axes[0, j].axis("off"), axes[1, j].axis("off")
+    fig.tight_layout()
+    fig.savefig(F / "fig_2_5c_label_errors.png")
+    plt.close(fig)
+
+
 # ------------------------------------------------------------------ accuracy versus cost
 def fig_accuracy_cost():
     t12 = pd.read_csv(C.TABLES_DIR / "table_1_2_feature_sets.csv").set_index("feature_set")
@@ -452,5 +475,6 @@ if __name__ == "__main__":
     fig_confusions()
     fig_classification_examples()
     fig_segmentation_examples()
+    fig_label_errors()
     fig_accuracy_cost()
     print(sorted(p.name for p in F.glob("fig_2_*.png")))

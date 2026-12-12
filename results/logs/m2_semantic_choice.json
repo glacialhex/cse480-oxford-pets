@@ -1,0 +1,8 @@
+{
+  "best_trial": 0,
+  "lr": 0.0001,
+  "max_epochs": 20,
+  "best_epoch": 19,
+  "val_miou": 0.8105296862889994,
+  "rule": "highest VAL mean IoU, then lower trial; a longer schedule of the best setting is trained if that setting peaked in the last epochs of its budget"
+}

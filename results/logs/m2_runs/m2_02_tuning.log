@@ -1,0 +1,384 @@
+stage 2 on convnext_tiny; device cuda
+stage2 convnext_tiny trial 0: lr=0.000541, weight_decay=0.0104, frozen_stages=2, batch_size=32, dropout=0.1, label_smoothing=0.2, augmentation=weak
+  epoch  1  train loss 2.323 acc 0.623  VAL loss 0.556 acc 0.8736  9.7s
+  epoch  2  train loss 1.417 acc 0.926  VAL loss 0.548 acc 0.8845  7.5s
+  epoch  3  train loss 1.345 acc 0.946  VAL loss 0.522 acc 0.9008  7.6s
+  epoch  4  train loss 1.293 acc 0.967  VAL loss 0.571 acc 0.8804  7.6s
+  epoch  5  train loss 1.247 acc 0.984  VAL loss 0.541 acc 0.8940  7.6s
+  epoch  6  train loss 1.224 acc 0.992  VAL loss 0.458 acc 0.9198  7.6s
+  epoch  7  train loss 1.228 acc 0.990  VAL loss 0.565 acc 0.8859  7.6s
+  epoch  8  train loss 1.216 acc 0.995  VAL loss 0.469 acc 0.9226  7.6s
+  epoch  9  train loss 1.204 acc 0.998  VAL loss 0.463 acc 0.9171  7.6s
+  epoch 10  train loss 1.200 acc 1.000  VAL loss 0.448 acc 0.9253  7.6s
+  epoch 11  train loss 1.199 acc 1.000  VAL loss 0.432 acc 0.9307  7.6s
+  epoch 12  train loss 1.199 acc 1.000  VAL loss 0.426 acc 0.9321  7.7s
+  epoch 13  train loss 1.197 acc 1.000  VAL loss 0.428 acc 0.9321  7.6s
+  epoch 14  train loss 1.197 acc 1.000  VAL loss 0.430 acc 0.9293  7.6s
+  epoch 15  train loss 1.197 acc 1.000  VAL loss 0.431 acc 0.9293  7.6s
+  -> best epoch 12: VAL acc 0.9321, F1 0.9316, train 116s
+stage2 convnext_tiny trial 1: lr=1.26e-05, weight_decay=0.000503, frozen_stages=1, batch_size=32, dropout=0.3, label_smoothing=0.0, augmentation=medium
+  epoch  1  train loss 3.630 acc 0.039  VAL loss 3.468 acc 0.0924  9.3s
+  epoch  2  train loss 3.285 acc 0.178  VAL loss 2.960 acc 0.4511  8.9s
+  epoch  3  train loss 2.708 acc 0.506  VAL loss 2.300 acc 0.7446  8.9s
+  epoch  4  train loss 2.087 acc 0.726  VAL loss 1.651 acc 0.8465  8.9s
+  epoch  5  train loss 1.537 acc 0.840  VAL loss 1.187 acc 0.8845  9.3s
+  epoch  6  train loss 1.190 acc 0.876  VAL loss 0.902 acc 0.9022  8.9s
+  epoch  7  train loss 0.932 acc 0.905  VAL loss 0.736 acc 0.9130  8.9s
+  epoch  8  train loss 0.782 acc 0.915  VAL loss 0.631 acc 0.9144  8.9s
+  epoch  9  train loss 0.707 acc 0.926  VAL loss 0.566 acc 0.9226  8.9s
+  epoch 10  train loss 0.662 acc 0.926  VAL loss 0.525 acc 0.9239  8.9s
+  epoch 11  train loss 0.600 acc 0.936  VAL loss 0.499 acc 0.9293  8.9s
+  epoch 12  train loss 0.572 acc 0.937  VAL loss 0.484 acc 0.9280  8.9s
+  epoch 13  train loss 0.572 acc 0.932  VAL loss 0.478 acc 0.9293  8.9s
+  epoch 14  train loss 0.569 acc 0.938  VAL loss 0.475 acc 0.9266  8.8s
+  -> best epoch 11: VAL acc 0.9293, F1 0.9290, train 125s
+stage2 convnext_tiny trial 2: lr=1.55e-05, weight_decay=0.000266, frozen_stages=1, batch_size=64, dropout=0.3, label_smoothing=0.05, augmentation=weak
+  epoch  1  train loss 3.622 acc 0.033  VAL loss 3.494 acc 0.0774  9.2s
+  epoch  2  train loss 3.365 acc 0.132  VAL loss 3.122 acc 0.3465  8.0s
+  epoch  3  train loss 2.950 acc 0.395  VAL loss 2.615 acc 0.6359  8.0s
+  epoch  4  train loss 2.483 acc 0.627  VAL loss 2.082 acc 0.7609  8.0s
+  epoch  5  train loss 2.031 acc 0.774  VAL loss 1.624 acc 0.8166  8.0s
+  epoch  6  train loss 1.671 acc 0.846  VAL loss 1.286 acc 0.8478  8.0s
+  epoch  7  train loss 1.402 acc 0.876  VAL loss 1.058 acc 0.8750  8.0s
+  epoch  8  train loss 1.232 acc 0.902  VAL loss 0.910 acc 0.8899  8.0s
+  epoch  9  train loss 1.119 acc 0.911  VAL loss 0.812 acc 0.9035  8.0s
+  epoch 10  train loss 1.049 acc 0.921  VAL loss 0.751 acc 0.9076  8.0s
+  epoch 11  train loss 1.000 acc 0.923  VAL loss 0.714 acc 0.9090  8.0s
+  epoch 12  train loss 0.959 acc 0.929  VAL loss 0.691 acc 0.9076  8.0s
+  epoch 13  train loss 0.947 acc 0.934  VAL loss 0.681 acc 0.9090  8.0s
+  epoch 14  train loss 0.933 acc 0.939  VAL loss 0.677 acc 0.9076  8.0s
+  -> best epoch 11: VAL acc 0.9090, F1 0.9084, train 113s
+stage2 convnext_tiny trial 3: lr=1.48e-05, weight_decay=0.000183, frozen_stages=2, batch_size=96, dropout=0.1, label_smoothing=0.1, augmentation=strong
+  epoch  1  train loss 3.579 acc 0.044  VAL loss 3.482 acc 0.0965  7.3s
+  epoch  2  train loss 3.418 acc 0.146  VAL loss 3.245 acc 0.2772  6.5s
+  epoch  3  train loss 3.184 acc 0.343  VAL loss 2.931 acc 0.5068  6.5s
+  epoch  4  train loss 2.895 acc 0.521  VAL loss 2.573 acc 0.6834  6.5s
+  epoch  5  train loss 2.596 acc 0.667  VAL loss 2.219 acc 0.7867  6.5s
+  epoch  6  train loss 2.342 acc 0.745  VAL loss 1.916 acc 0.8261  6.5s
+  epoch  7  train loss 2.123 acc 0.796  VAL loss 1.670 acc 0.8533  6.5s
+  epoch  8  train loss 1.944 acc 0.834  VAL loss 1.484 acc 0.8614  6.5s
+  epoch  9  train loss 1.831 acc 0.843  VAL loss 1.354 acc 0.8791  6.5s
+  epoch 10  train loss 1.737 acc 0.872  VAL loss 1.262 acc 0.8899  6.5s
+  epoch 11  train loss 1.675 acc 0.875  VAL loss 1.204 acc 0.8913  6.5s
+  epoch 12  train loss 1.642 acc 0.878  VAL loss 1.170 acc 0.8913  6.5s
+  epoch 13  train loss 1.613 acc 0.884  VAL loss 1.152 acc 0.8927  6.5s
+  epoch 14  train loss 1.601 acc 0.886  VAL loss 1.146 acc 0.8927  6.5s
+  epoch 15  train loss 1.619 acc 0.879  VAL loss 1.145 acc 0.8927  6.5s
+  -> best epoch 13: VAL acc 0.8927, F1 0.8906, train 98s
+stage2 convnext_tiny trial 4: lr=6.92e-05, weight_decay=0.00544, frozen_stages=0, batch_size=64, dropout=0.0, label_smoothing=0.2, augmentation=strong
+  epoch  1  train loss 3.422 acc 0.189  VAL loss 2.693 acc 0.6141  10.4s
+  epoch  2  train loss 2.261 acc 0.789  VAL loss 0.909 acc 0.9062  9.9s
+  epoch  3  train loss 1.587 acc 0.914  VAL loss 0.493 acc 0.9348  10.0s
+  epoch  4  train loss 1.455 acc 0.942  VAL loss 0.435 acc 0.9402  9.9s
+  epoch  5  train loss 1.392 acc 0.958  VAL loss 0.401 acc 0.9443  9.9s
+  epoch  6  train loss 1.352 acc 0.962  VAL loss 0.409 acc 0.9457  10.0s
+  epoch  7  train loss 1.339 acc 0.969  VAL loss 0.398 acc 0.9511  9.9s
+  epoch  8  train loss 1.320 acc 0.973  VAL loss 0.390 acc 0.9524  9.9s
+  epoch  9  train loss 1.311 acc 0.971  VAL loss 0.381 acc 0.9592  9.9s
+  epoch 10  train loss 1.303 acc 0.977  VAL loss 0.387 acc 0.9579  9.9s
+  epoch 11  train loss 1.292 acc 0.978  VAL loss 0.380 acc 0.9579  9.9s
+  epoch 12  train loss 1.293 acc 0.981  VAL loss 0.389 acc 0.9579  10.0s
+  -> best epoch 9: VAL acc 0.9592, F1 0.9595, train 120s
+stage2 convnext_tiny trial 5: lr=0.000185, weight_decay=0.0852, frozen_stages=3, batch_size=64, dropout=0.1, label_smoothing=0.0, augmentation=strong
+  epoch  1  train loss 3.159 acc 0.294  VAL loss 1.798 acc 0.8179  4.4s
+  epoch  2  train loss 0.887 acc 0.882  VAL loss 0.303 acc 0.9239  4.4s
+  epoch  3  train loss 0.319 acc 0.931  VAL loss 0.205 acc 0.9334  4.4s
+  epoch  4  train loss 0.217 acc 0.950  VAL loss 0.207 acc 0.9429  4.4s
+  epoch  5  train loss 0.168 acc 0.959  VAL loss 0.159 acc 0.9579  4.4s
+  epoch  6  train loss 0.127 acc 0.975  VAL loss 0.173 acc 0.9511  4.4s
+  epoch  7  train loss 0.105 acc 0.978  VAL loss 0.154 acc 0.9565  4.4s
+  epoch  8  train loss 0.093 acc 0.982  VAL loss 0.171 acc 0.9497  4.4s
+  -> best epoch 5: VAL acc 0.9579, F1 0.9578, train 35s
+stage2 convnext_tiny trial 6: lr=9.22e-05, weight_decay=0.0637, frozen_stages=0, batch_size=32, dropout=0.5, label_smoothing=0.1, augmentation=strong
+  epoch  1  train loss 3.319 acc 0.198  VAL loss 2.100 acc 0.7812  11.4s
+  epoch  2  train loss 1.624 acc 0.790  VAL loss 0.494 acc 0.9144  10.9s
+  epoch  3  train loss 1.057 acc 0.898  VAL loss 0.333 acc 0.9321  11.0s
+  epoch  4  train loss 0.944 acc 0.939  VAL loss 0.277 acc 0.9457  11.0s
+  epoch  5  train loss 0.901 acc 0.948  VAL loss 0.290 acc 0.9266  10.9s
+  epoch  6  train loss 0.863 acc 0.958  VAL loss 0.276 acc 0.9375  11.1s
+  epoch  7  train loss 0.828 acc 0.966  VAL loss 0.280 acc 0.9402  11.0s
+  -> best epoch 4: VAL acc 0.9457, F1 0.9449, train 77s
+stage2 convnext_tiny trial 7: lr=3.99e-05, weight_decay=0.00223, frozen_stages=3, batch_size=32, dropout=0.1, label_smoothing=0.0, augmentation=weak
+  epoch  1  train loss 3.491 acc 0.089  VAL loss 3.093 acc 0.3913  5.0s
+  epoch  2  train loss 2.328 acc 0.711  VAL loss 1.443 acc 0.8668  5.4s
+  epoch  3  train loss 0.988 acc 0.917  VAL loss 0.595 acc 0.9212  5.0s
+  epoch  4  train loss 0.492 acc 0.953  VAL loss 0.385 acc 0.9293  5.0s
+  epoch  5  train loss 0.337 acc 0.967  VAL loss 0.299 acc 0.9389  5.0s
+  epoch  6  train loss 0.254 acc 0.974  VAL loss 0.267 acc 0.9375  5.0s
+  epoch  7  train loss 0.202 acc 0.978  VAL loss 0.240 acc 0.9443  5.0s
+  epoch  8  train loss 0.177 acc 0.983  VAL loss 0.232 acc 0.9443  5.0s
+  epoch  9  train loss 0.143 acc 0.988  VAL loss 0.222 acc 0.9443  4.9s
+  epoch 10  train loss 0.125 acc 0.992  VAL loss 0.216 acc 0.9443  5.0s
+  -> best epoch 7: VAL acc 0.9443, F1 0.9434, train 50s
+stage2 convnext_tiny trial 8: lr=0.000208, weight_decay=0.0805, frozen_stages=1, batch_size=64, dropout=0.0, label_smoothing=0.2, augmentation=medium
+  epoch  1  train loss 3.051 acc 0.403  VAL loss 1.094 acc 0.8750  8.0s
+  epoch  2  train loss 1.489 acc 0.927  VAL loss 0.419 acc 0.9429  8.0s
+  epoch  3  train loss 1.323 acc 0.970  VAL loss 0.465 acc 0.9253  8.0s
+  epoch  4  train loss 1.272 acc 0.986  VAL loss 0.378 acc 0.9524  8.0s
+  epoch  5  train loss 1.242 acc 0.992  VAL loss 0.459 acc 0.9334  8.0s
+  epoch  6  train loss 1.233 acc 0.995  VAL loss 0.436 acc 0.9293  8.0s
+  epoch  7  train loss 1.228 acc 0.995  VAL loss 0.423 acc 0.9389  8.0s
+  -> best epoch 4: VAL acc 0.9524, F1 0.9521, train 56s
+stage2 convnext_tiny trial 9: lr=5.84e-05, weight_decay=0.000645, frozen_stages=3, batch_size=32, dropout=0.3, label_smoothing=0.05, augmentation=weak
+  epoch  1  train loss 3.452 acc 0.123  VAL loss 2.841 acc 0.5951  5.0s
+  epoch  2  train loss 1.998 acc 0.754  VAL loss 0.924 acc 0.8954  5.0s
+  epoch  3  train loss 0.913 acc 0.914  VAL loss 0.415 acc 0.9443  5.0s
+  epoch  4  train loss 0.651 acc 0.957  VAL loss 0.300 acc 0.9497  5.0s
+  epoch  5  train loss 0.578 acc 0.970  VAL loss 0.261 acc 0.9457  5.0s
+  epoch  6  train loss 0.521 acc 0.977  VAL loss 0.239 acc 0.9552  5.0s
+  epoch  7  train loss 0.501 acc 0.984  VAL loss 0.238 acc 0.9457  5.0s
+  epoch  8  train loss 0.472 acc 0.992  VAL loss 0.230 acc 0.9511  5.0s
+  epoch  9  train loss 0.461 acc 0.992  VAL loss 0.228 acc 0.9484  5.0s
+  -> best epoch 6: VAL acc 0.9552, F1 0.9549, train 45s
+stage2 convnext_tiny trial 10: lr=7.64e-05, weight_decay=0.014, frozen_stages=0, batch_size=64, dropout=0.0, label_smoothing=0.1, augmentation=medium
+  epoch  1  train loss 3.378 acc 0.191  VAL loss 2.554 acc 0.6155  10.0s
+  epoch  2  train loss 1.827 acc 0.823  VAL loss 0.767 acc 0.8927  9.9s
+  epoch  3  train loss 1.016 acc 0.945  VAL loss 0.409 acc 0.9226  9.9s
+  epoch  4  train loss 0.867 acc 0.967  VAL loss 0.344 acc 0.9361  9.9s
+  epoch  5  train loss 0.810 acc 0.980  VAL loss 0.318 acc 0.9307  9.9s
+  epoch  6  train loss 0.777 acc 0.989  VAL loss 0.299 acc 0.9429  9.9s
+  epoch  7  train loss 0.751 acc 0.993  VAL loss 0.306 acc 0.9361  10.0s
+  epoch  8  train loss 0.745 acc 0.992  VAL loss 0.300 acc 0.9416  10.0s
+  epoch  9  train loss 0.728 acc 0.996  VAL loss 0.303 acc 0.9293  10.0s
+  -> best epoch 6: VAL acc 0.9429, F1 0.9428, train 90s
+stage2 convnext_tiny trial 11: lr=0.000163, weight_decay=0.00132, frozen_stages=2, batch_size=96, dropout=0.3, label_smoothing=0.2, augmentation=weak
+  epoch  1  train loss 3.357 acc 0.222  VAL loss 2.242 acc 0.7880  6.5s
+  epoch  2  train loss 1.853 acc 0.892  VAL loss 0.510 acc 0.9293  6.5s
+  epoch  3  train loss 1.383 acc 0.962  VAL loss 0.466 acc 0.9293  6.5s
+  epoch  4  train loss 1.305 acc 0.986  VAL loss 0.422 acc 0.9402  6.5s
+  epoch  5  train loss 1.273 acc 0.994  VAL loss 0.403 acc 0.9457  6.5s
+  epoch  6  train loss 1.255 acc 0.995  VAL loss 0.417 acc 0.9361  6.5s
+  epoch  7  train loss 1.239 acc 0.999  VAL loss 0.424 acc 0.9348  6.5s
+  epoch  8  train loss 1.234 acc 0.999  VAL loss 0.417 acc 0.9375  6.5s
+  -> best epoch 5: VAL acc 0.9457, F1 0.9456, train 52s
+stage2 convnext_tiny trial 12: lr=0.000815, weight_decay=0.000327, frozen_stages=0, batch_size=32, dropout=0.0, label_smoothing=0.2, augmentation=medium
+  epoch  1  train loss 2.257 acc 0.632  VAL loss 0.880 acc 0.7772  11.0s
+  epoch  2  train loss 1.747 acc 0.769  VAL loss 0.916 acc 0.7663  11.0s
+  epoch  3  train loss 1.542 acc 0.857  VAL loss 0.804 acc 0.7962  11.0s
+  epoch  4  train loss 1.481 acc 0.879  VAL loss 0.774 acc 0.8016  11.0s
+  epoch  5  train loss 1.413 acc 0.902  VAL loss 0.769 acc 0.8139  11.0s
+  epoch  6  train loss 1.373 acc 0.927  VAL loss 0.748 acc 0.8098  11.0s
+  epoch  7  train loss 1.320 acc 0.954  VAL loss 0.708 acc 0.8410  11.0s
+  epoch  8  train loss 1.280 acc 0.968  VAL loss 0.601 acc 0.8777  11.0s
+  epoch  9  train loss 1.247 acc 0.979  VAL loss 0.660 acc 0.8723  11.0s
+  epoch 10  train loss 1.242 acc 0.984  VAL loss 0.554 acc 0.8940  11.1s
+  epoch 11  train loss 1.224 acc 0.989  VAL loss 0.553 acc 0.8995  11.0s
+  epoch 12  train loss 1.220 acc 0.991  VAL loss 0.558 acc 0.8927  11.0s
+  epoch 13  train loss 1.211 acc 0.996  VAL loss 0.534 acc 0.9008  11.0s
+  epoch 14  train loss 1.206 acc 0.998  VAL loss 0.537 acc 0.9103  11.0s
+  epoch 15  train loss 1.207 acc 0.996  VAL loss 0.537 acc 0.9103  11.0s
+  -> best epoch 14: VAL acc 0.9103, F1 0.9092, train 165s
+stage2 convnext_tiny trial 13: lr=0.000418, weight_decay=0.053, frozen_stages=0, batch_size=64, dropout=0.0, label_smoothing=0.05, augmentation=medium
+  epoch  1  train loss 2.423 acc 0.498  VAL loss 0.460 acc 0.8886  10.0s
+  epoch  2  train loss 0.646 acc 0.919  VAL loss 0.377 acc 0.8859  9.9s
+  epoch  3  train loss 0.574 acc 0.944  VAL loss 0.378 acc 0.8872  10.0s
+  epoch  4  train loss 0.501 acc 0.965  VAL loss 0.315 acc 0.9103  10.0s
+  epoch  5  train loss 0.455 acc 0.980  VAL loss 0.378 acc 0.8967  10.0s
+  epoch  6  train loss 0.440 acc 0.983  VAL loss 0.363 acc 0.9049  10.0s
+  epoch  7  train loss 0.423 acc 0.990  VAL loss 0.356 acc 0.9117  10.0s
+  epoch  8  train loss 0.410 acc 0.990  VAL loss 0.328 acc 0.9158  10.0s
+  epoch  9  train loss 0.400 acc 0.995  VAL loss 0.331 acc 0.9185  10.1s
+  epoch 10  train loss 0.387 acc 0.998  VAL loss 0.324 acc 0.9171  10.0s
+  epoch 11  train loss 0.385 acc 0.999  VAL loss 0.327 acc 0.9158  10.0s
+  epoch 12  train loss 0.383 acc 0.999  VAL loss 0.315 acc 0.9185  10.0s
+  -> best epoch 9: VAL acc 0.9185, F1 0.9166, train 120s
+stage2 convnext_tiny trial 14: lr=1.7e-05, weight_decay=0.0238, frozen_stages=1, batch_size=32, dropout=0.3, label_smoothing=0.05, augmentation=weak
+  epoch  1  train loss 3.609 acc 0.041  VAL loss 3.396 acc 0.1766  8.9s
+  epoch  2  train loss 3.105 acc 0.325  VAL loss 2.577 acc 0.6617  8.9s
+  epoch  3  train loss 2.281 acc 0.709  VAL loss 1.688 acc 0.8274  8.9s
+  epoch  4  train loss 1.586 acc 0.862  VAL loss 1.086 acc 0.8940  8.9s
+  epoch  5  train loss 1.155 acc 0.919  VAL loss 0.757 acc 0.9144  8.9s
+  epoch  6  train loss 0.937 acc 0.934  VAL loss 0.591 acc 0.9266  8.9s
+  epoch  7  train loss 0.820 acc 0.949  VAL loss 0.502 acc 0.9334  8.9s
+  epoch  8  train loss 0.736 acc 0.954  VAL loss 0.450 acc 0.9348  9.0s
+  epoch  9  train loss 0.693 acc 0.963  VAL loss 0.410 acc 0.9361  8.9s
+  epoch 10  train loss 0.672 acc 0.965  VAL loss 0.387 acc 0.9375  8.9s
+  epoch 11  train loss 0.643 acc 0.968  VAL loss 0.372 acc 0.9402  8.9s
+  epoch 12  train loss 0.629 acc 0.977  VAL loss 0.364 acc 0.9389  8.9s
+  epoch 13  train loss 0.620 acc 0.975  VAL loss 0.361 acc 0.9361  8.9s
+  epoch 14  train loss 0.609 acc 0.976  VAL loss 0.359 acc 0.9375  8.9s
+  -> best epoch 11: VAL acc 0.9402, F1 0.9395, train 125s
+stage2 convnext_tiny trial 15: lr=1.51e-05, weight_decay=0.00063, frozen_stages=3, batch_size=32, dropout=0.5, label_smoothing=0.1, augmentation=strong
+  epoch  1  train loss 3.659 acc 0.037  VAL loss 3.512 acc 0.0571  5.0s
+  epoch  2  train loss 3.460 acc 0.094  VAL loss 3.203 acc 0.3152  5.0s
+  epoch  3  train loss 3.184 acc 0.262  VAL loss 2.801 acc 0.6236  5.0s
+  epoch  4  train loss 2.819 acc 0.482  VAL loss 2.359 acc 0.7514  5.0s
+  epoch  5  train loss 2.464 acc 0.644  VAL loss 1.936 acc 0.8234  5.0s
+  epoch  6  train loss 2.154 acc 0.724  VAL loss 1.586 acc 0.8601  5.0s
+  epoch  7  train loss 1.908 acc 0.793  VAL loss 1.328 acc 0.8777  5.0s
+  epoch  8  train loss 1.755 acc 0.815  VAL loss 1.152 acc 0.8872  5.0s
+  epoch  9  train loss 1.623 acc 0.840  VAL loss 1.033 acc 0.8954  5.0s
+  epoch 10  train loss 1.557 acc 0.838  VAL loss 0.954 acc 0.9022  5.0s
+  epoch 11  train loss 1.501 acc 0.850  VAL loss 0.906 acc 0.9062  5.0s
+  epoch 12  train loss 1.479 acc 0.852  VAL loss 0.877 acc 0.9103  5.0s
+  epoch 13  train loss 1.454 acc 0.859  VAL loss 0.863 acc 0.9117  5.0s
+  epoch 14  train loss 1.441 acc 0.862  VAL loss 0.858 acc 0.9103  5.0s
+  epoch 15  train loss 1.423 acc 0.866  VAL loss 0.857 acc 0.9090  5.0s
+  -> best epoch 13: VAL acc 0.9117, F1 0.9114, train 75s
+stage2 convnext_tiny trial 16: lr=3.73e-05, weight_decay=0.00158, frozen_stages=3, batch_size=96, dropout=0.1, label_smoothing=0.1, augmentation=medium
+  epoch  1  train loss 3.580 acc 0.042  VAL loss 3.392 acc 0.1291  4.2s
+  epoch  2  train loss 3.209 acc 0.346  VAL loss 2.817 acc 0.6318  4.2s
+  epoch  3  train loss 2.633 acc 0.711  VAL loss 2.104 acc 0.8152  4.2s
+  epoch  4  train loss 2.024 acc 0.858  VAL loss 1.419 acc 0.8927  4.2s
+  epoch  5  train loss 1.542 acc 0.916  VAL loss 0.956 acc 0.9062  4.2s
+  epoch  6  train loss 1.282 acc 0.928  VAL loss 0.704 acc 0.9198  4.2s
+  epoch  7  train loss 1.134 acc 0.940  VAL loss 0.578 acc 0.9198  4.2s
+  epoch  8  train loss 1.062 acc 0.952  VAL loss 0.504 acc 0.9239  4.2s
+  epoch  9  train loss 1.015 acc 0.956  VAL loss 0.464 acc 0.9266  4.2s
+  epoch 10  train loss 0.973 acc 0.960  VAL loss 0.437 acc 0.9307  4.2s
+  epoch 11  train loss 0.963 acc 0.961  VAL loss 0.421 acc 0.9334  4.2s
+  epoch 12  train loss 0.948 acc 0.965  VAL loss 0.413 acc 0.9361  4.2s
+  epoch 13  train loss 0.938 acc 0.969  VAL loss 0.408 acc 0.9334  4.2s
+  epoch 14  train loss 0.949 acc 0.963  VAL loss 0.407 acc 0.9334  4.2s
+  epoch 15  train loss 0.947 acc 0.964  VAL loss 0.407 acc 0.9334  4.2s
+  -> best epoch 12: VAL acc 0.9361, F1 0.9348, train 63s
+stage2 convnext_tiny trial 17: lr=0.000927, weight_decay=0.0201, frozen_stages=3, batch_size=64, dropout=0.3, label_smoothing=0.2, augmentation=strong
+  epoch  1  train loss 2.474 acc 0.573  VAL loss 0.380 acc 0.9375  4.4s
+  epoch  2  train loss 1.444 acc 0.915  VAL loss 0.440 acc 0.9171  4.4s
+  epoch  3  train loss 1.374 acc 0.938  VAL loss 0.404 acc 0.9361  4.4s
+  epoch  4  train loss 1.328 acc 0.951  VAL loss 0.398 acc 0.9402  4.4s
+  epoch  5  train loss 1.304 acc 0.965  VAL loss 0.403 acc 0.9321  4.4s
+  epoch  6  train loss 1.292 acc 0.961  VAL loss 0.399 acc 0.9361  4.5s
+  epoch  7  train loss 1.289 acc 0.967  VAL loss 0.395 acc 0.9361  4.4s
+  -> best epoch 4: VAL acc 0.9402, F1 0.9402, train 31s
+stage2 convnext_tiny trial 18: lr=9.05e-05, weight_decay=0.000809, frozen_stages=1, batch_size=96, dropout=0.3, label_smoothing=0.2, augmentation=medium
+  epoch  1  train loss 3.560 acc 0.081  VAL loss 3.029 acc 0.4511  8.0s
+  epoch  2  train loss 2.555 acc 0.693  VAL loss 1.237 acc 0.8927  7.7s
+  epoch  3  train loss 1.655 acc 0.916  VAL loss 0.563 acc 0.9266  7.6s
+  epoch  4  train loss 1.449 acc 0.947  VAL loss 0.469 acc 0.9402  7.6s
+  epoch  5  train loss 1.376 acc 0.967  VAL loss 0.431 acc 0.9484  7.6s
+  epoch  6  train loss 1.335 acc 0.980  VAL loss 0.432 acc 0.9416  7.6s
+  epoch  7  train loss 1.310 acc 0.986  VAL loss 0.410 acc 0.9457  7.7s
+  epoch  8  train loss 1.288 acc 0.991  VAL loss 0.407 acc 0.9457  7.7s
+  -> best epoch 5: VAL acc 0.9484, F1 0.9482, train 62s
+stage2 convnext_tiny trial 19: lr=0.000425, weight_decay=0.0549, frozen_stages=0, batch_size=64, dropout=0.3, label_smoothing=0.0, augmentation=strong
+  epoch  1  train loss 2.579 acc 0.413  VAL loss 0.688 acc 0.8152  9.9s
+  epoch  2  train loss 0.530 acc 0.856  VAL loss 0.326 acc 0.8845  9.9s
+  epoch  3  train loss 0.351 acc 0.895  VAL loss 0.314 acc 0.8954  9.9s
+  epoch  4  train loss 0.301 acc 0.912  VAL loss 0.350 acc 0.8913  9.9s
+  epoch  5  train loss 0.223 acc 0.932  VAL loss 0.352 acc 0.8940  9.9s
+  epoch  6  train loss 0.185 acc 0.948  VAL loss 0.383 acc 0.8777  9.9s
+  -> best epoch 3: VAL acc 0.8954, F1 0.8955, train 60s
+stage2 convnext_tiny trial 20: lr=9.84e-05, weight_decay=0.00965, frozen_stages=1, batch_size=96, dropout=0.1, label_smoothing=0.05, augmentation=weak
+  epoch  1  train loss 3.447 acc 0.129  VAL loss 2.758 acc 0.5530  7.7s
+  epoch  2  train loss 1.853 acc 0.819  VAL loss 0.804 acc 0.8981  7.6s
+  epoch  3  train loss 0.778 acc 0.943  VAL loss 0.360 acc 0.9226  7.6s
+  epoch  4  train loss 0.552 acc 0.976  VAL loss 0.269 acc 0.9389  7.7s
+  epoch  5  train loss 0.488 acc 0.985  VAL loss 0.244 acc 0.9334  7.7s
+  epoch  6  train loss 0.453 acc 0.994  VAL loss 0.255 acc 0.9293  7.7s
+  epoch  7  train loss 0.432 acc 0.998  VAL loss 0.232 acc 0.9389  7.7s
+  -> best epoch 4: VAL acc 0.9389, F1 0.9387, train 54s
+stage2 convnext_tiny trial 21: lr=0.000872, weight_decay=0.00957, frozen_stages=3, batch_size=64, dropout=0.3, label_smoothing=0.2, augmentation=medium
+  epoch  1  train loss 2.478 acc 0.584  VAL loss 0.452 acc 0.9239  4.4s
+  epoch  2  train loss 1.383 acc 0.942  VAL loss 0.471 acc 0.9117  4.4s
+  epoch  3  train loss 1.294 acc 0.971  VAL loss 0.396 acc 0.9375  4.4s
+  epoch  4  train loss 1.263 acc 0.981  VAL loss 0.437 acc 0.9321  4.4s
+  epoch  5  train loss 1.251 acc 0.985  VAL loss 0.430 acc 0.9266  4.5s
+  epoch  6  train loss 1.236 acc 0.991  VAL loss 0.377 acc 0.9511  4.4s
+  epoch  7  train loss 1.231 acc 0.993  VAL loss 0.425 acc 0.9334  4.4s
+  epoch  8  train loss 1.224 acc 0.993  VAL loss 0.395 acc 0.9429  4.5s
+  epoch  9  train loss 1.220 acc 0.995  VAL loss 0.374 acc 0.9538  4.4s
+  epoch 10  train loss 1.212 acc 0.997  VAL loss 0.396 acc 0.9402  4.4s
+  epoch 11  train loss 1.211 acc 0.998  VAL loss 0.375 acc 0.9457  4.4s
+  epoch 12  train loss 1.210 acc 0.999  VAL loss 0.388 acc 0.9443  4.4s
+  -> best epoch 9: VAL acc 0.9538, F1 0.9536, train 53s
+stage2 convnext_tiny trial 22: lr=1.7e-05, weight_decay=0.000316, frozen_stages=3, batch_size=32, dropout=0.0, label_smoothing=0.1, augmentation=strong
+  epoch  1  train loss 3.599 acc 0.056  VAL loss 3.449 acc 0.1318  5.0s
+  epoch  2  train loss 3.257 acc 0.317  VAL loss 2.887 acc 0.5530  5.0s
+  epoch  3  train loss 2.719 acc 0.680  VAL loss 2.208 acc 0.7731  5.0s
+  epoch  4  train loss 2.157 acc 0.807  VAL loss 1.577 acc 0.8573  5.0s
+  epoch  5  train loss 1.750 acc 0.873  VAL loss 1.142 acc 0.8913  5.0s
+  epoch  6  train loss 1.473 acc 0.893  VAL loss 0.881 acc 0.9158  5.0s
+  epoch  7  train loss 1.330 acc 0.907  VAL loss 0.727 acc 0.9212  5.0s
+  epoch  8  train loss 1.241 acc 0.916  VAL loss 0.634 acc 0.9266  5.0s
+  epoch  9  train loss 1.176 acc 0.925  VAL loss 0.579 acc 0.9253  5.0s
+  epoch 10  train loss 1.133 acc 0.928  VAL loss 0.543 acc 0.9293  5.0s
+  epoch 11  train loss 1.116 acc 0.933  VAL loss 0.520 acc 0.9334  5.0s
+  epoch 12  train loss 1.090 acc 0.936  VAL loss 0.507 acc 0.9361  5.0s
+  epoch 13  train loss 1.089 acc 0.932  VAL loss 0.501 acc 0.9348  5.0s
+  epoch 14  train loss 1.090 acc 0.935  VAL loss 0.498 acc 0.9375  5.0s
+  epoch 15  train loss 1.080 acc 0.933  VAL loss 0.498 acc 0.9375  5.0s
+  -> best epoch 14: VAL acc 0.9375, F1 0.9369, train 75s
+stage2 convnext_tiny trial 23: lr=2.08e-05, weight_decay=0.000984, frozen_stages=0, batch_size=64, dropout=0.1, label_smoothing=0.05, augmentation=medium
+  epoch  1  train loss 3.580 acc 0.049  VAL loss 3.396 acc 0.1399  10.0s
+  epoch  2  train loss 3.164 acc 0.307  VAL loss 2.754 acc 0.5856  9.9s
+  epoch  3  train loss 2.503 acc 0.685  VAL loss 1.991 acc 0.8043  9.9s
+  epoch  4  train loss 1.863 acc 0.834  VAL loss 1.363 acc 0.8791  9.9s
+  epoch  5  train loss 1.400 acc 0.894  VAL loss 0.965 acc 0.9076  10.0s
+  epoch  6  train loss 1.106 acc 0.922  VAL loss 0.738 acc 0.9185  10.0s
+  epoch  7  train loss 0.938 acc 0.939  VAL loss 0.608 acc 0.9212  10.0s
+  epoch  8  train loss 0.833 acc 0.948  VAL loss 0.529 acc 0.9389  10.0s
+  epoch  9  train loss 0.786 acc 0.955  VAL loss 0.479 acc 0.9416  10.0s
+  epoch 10  train loss 0.735 acc 0.962  VAL loss 0.449 acc 0.9389  10.0s
+  epoch 11  train loss 0.719 acc 0.956  VAL loss 0.434 acc 0.9402  10.0s
+  epoch 12  train loss 0.709 acc 0.959  VAL loss 0.422 acc 0.9402  10.0s
+  -> best epoch 9: VAL acc 0.9416, F1 0.9412, train 119s
+stage2 convnext_tiny trial 24: lr=0.000287, weight_decay=0.000177, frozen_stages=0, batch_size=32, dropout=0.3, label_smoothing=0.2, augmentation=strong
+  epoch  1  train loss 2.764 acc 0.447  VAL loss 0.629 acc 0.8818  11.0s
+  epoch  2  train loss 1.584 acc 0.861  VAL loss 0.576 acc 0.8750  11.0s
+  epoch  3  train loss 1.464 acc 0.904  VAL loss 0.458 acc 0.9253  11.0s
+  epoch  4  train loss 1.410 acc 0.923  VAL loss 0.467 acc 0.9035  11.0s
+  epoch  5  train loss 1.368 acc 0.941  VAL loss 0.493 acc 0.9022  11.0s
+  epoch  6  train loss 1.347 acc 0.947  VAL loss 0.484 acc 0.9049  11.0s
+  -> best epoch 3: VAL acc 0.9253, F1 0.9249, train 66s
+stage2 convnext_tiny trial 25: lr=3.46e-05, weight_decay=0.00109, frozen_stages=3, batch_size=64, dropout=0.3, label_smoothing=0.05, augmentation=weak
+  epoch  1  train loss 3.588 acc 0.056  VAL loss 3.374 acc 0.1753  4.5s
+  epoch  2  train loss 3.126 acc 0.343  VAL loss 2.705 acc 0.6685  4.4s
+  epoch  3  train loss 2.423 acc 0.713  VAL loss 1.896 acc 0.8573  4.4s
+  epoch  4  train loss 1.725 acc 0.861  VAL loss 1.204 acc 0.8967  4.4s
+  epoch  5  train loss 1.216 acc 0.915  VAL loss 0.801 acc 0.9158  4.4s
+  epoch  6  train loss 0.948 acc 0.938  VAL loss 0.602 acc 0.9185  4.4s
+  epoch  7  train loss 0.832 acc 0.942  VAL loss 0.496 acc 0.9321  4.4s
+  epoch  8  train loss 0.739 acc 0.958  VAL loss 0.435 acc 0.9280  4.4s
+  epoch  9  train loss 0.699 acc 0.960  VAL loss 0.399 acc 0.9334  4.4s
+  epoch 10  train loss 0.663 acc 0.962  VAL loss 0.378 acc 0.9321  4.4s
+  epoch 11  train loss 0.644 acc 0.965  VAL loss 0.365 acc 0.9348  4.4s
+  epoch 12  train loss 0.649 acc 0.968  VAL loss 0.357 acc 0.9348  4.4s
+  epoch 13  train loss 0.642 acc 0.967  VAL loss 0.353 acc 0.9361  4.4s
+  epoch 14  train loss 0.629 acc 0.970  VAL loss 0.352 acc 0.9348  4.4s
+  epoch 15  train loss 0.624 acc 0.968  VAL loss 0.352 acc 0.9348  4.4s
+  -> best epoch 13: VAL acc 0.9361, F1 0.9353, train 67s
+stage2 convnext_tiny trial 26: lr=0.000663, weight_decay=0.0131, frozen_stages=2, batch_size=64, dropout=0.1, label_smoothing=0.0, augmentation=weak
+  epoch  1  train loss 1.935 acc 0.594  VAL loss 0.410 acc 0.8682  6.8s
+  epoch  2  train loss 0.292 acc 0.914  VAL loss 0.337 acc 0.8940  6.8s
+  epoch  3  train loss 0.136 acc 0.960  VAL loss 0.510 acc 0.8505  6.8s
+  epoch  4  train loss 0.108 acc 0.966  VAL loss 0.449 acc 0.8886  6.8s
+  epoch  5  train loss 0.074 acc 0.976  VAL loss 0.419 acc 0.8886  6.8s
+  -> best epoch 2: VAL acc 0.8940, F1 0.8905, train 34s
+stage2 convnext_tiny trial 27: lr=0.00077, weight_decay=0.0339, frozen_stages=3, batch_size=32, dropout=0.1, label_smoothing=0.1, augmentation=weak
+  epoch  1  train loss 1.936 acc 0.669  VAL loss 0.416 acc 0.8845  5.0s
+  epoch  2  train loss 0.850 acc 0.942  VAL loss 0.390 acc 0.9008  5.0s
+  epoch  3  train loss 0.763 acc 0.975  VAL loss 0.324 acc 0.9307  5.0s
+  epoch  4  train loss 0.718 acc 0.989  VAL loss 0.329 acc 0.9389  5.0s
+  epoch  5  train loss 0.725 acc 0.984  VAL loss 0.374 acc 0.9130  5.0s
+  epoch  6  train loss 0.706 acc 0.994  VAL loss 0.367 acc 0.9253  5.0s
+  epoch  7  train loss 0.692 acc 0.997  VAL loss 0.348 acc 0.9348  5.0s
+  -> best epoch 4: VAL acc 0.9389, F1 0.9379, train 35s
+stage2 convnext_tiny trial 28: lr=1.39e-05, weight_decay=0.000701, frozen_stages=3, batch_size=64, dropout=0.3, label_smoothing=0.2, augmentation=weak
+  epoch  1  train loss 3.619 acc 0.035  VAL loss 3.521 acc 0.0788  4.4s
+  epoch  2  train loss 3.480 acc 0.105  VAL loss 3.298 acc 0.2622  4.4s
+  epoch  3  train loss 3.282 acc 0.287  VAL loss 3.022 acc 0.5109  4.4s
+  epoch  4  train loss 3.055 acc 0.491  VAL loss 2.712 acc 0.6834  4.4s
+  epoch  5  train loss 2.815 acc 0.640  VAL loss 2.401 acc 0.7853  4.4s
+  epoch  6  train loss 2.588 acc 0.751  VAL loss 2.113 acc 0.8302  4.4s
+  epoch  7  train loss 2.392 acc 0.796  VAL loss 1.867 acc 0.8587  4.4s
+  epoch  8  train loss 2.237 acc 0.840  VAL loss 1.675 acc 0.8736  4.4s
+  epoch  9  train loss 2.106 acc 0.870  VAL loss 1.534 acc 0.8818  4.4s
+  epoch 10  train loss 2.042 acc 0.874  VAL loss 1.439 acc 0.8804  4.4s
+  epoch 11  train loss 1.992 acc 0.880  VAL loss 1.376 acc 0.8832  4.4s
+  epoch 12  train loss 1.955 acc 0.889  VAL loss 1.338 acc 0.8859  4.4s
+  epoch 13  train loss 1.935 acc 0.889  VAL loss 1.319 acc 0.8859  4.4s
+  epoch 14  train loss 1.916 acc 0.901  VAL loss 1.312 acc 0.8859  4.4s
+  epoch 15  train loss 1.932 acc 0.895  VAL loss 1.310 acc 0.8859  4.4s
+  -> best epoch 12: VAL acc 0.8859, F1 0.8846, train 67s
+stage2 convnext_tiny trial 29: lr=6.68e-05, weight_decay=0.000335, frozen_stages=2, batch_size=32, dropout=0.3, label_smoothing=0.0, augmentation=weak
+  epoch  1  train loss 3.274 acc 0.203  VAL loss 2.250 acc 0.7405  7.6s
+  epoch  2  train loss 1.182 acc 0.857  VAL loss 0.486 acc 0.9185  7.5s
+  epoch  3  train loss 0.368 acc 0.947  VAL loss 0.321 acc 0.9226  7.5s
+  epoch  4  train loss 0.187 acc 0.975  VAL loss 0.229 acc 0.9389  8.0s
+  epoch  5  train loss 0.120 acc 0.986  VAL loss 0.205 acc 0.9443  7.6s
+  epoch  6  train loss 0.089 acc 0.991  VAL loss 0.226 acc 0.9361  7.6s
+  epoch  7  train loss 0.059 acc 0.997  VAL loss 0.253 acc 0.9307  7.5s
+  epoch  8  train loss 0.044 acc 0.998  VAL loss 0.213 acc 0.9416  7.5s
+  -> best epoch 5: VAL acc 0.9443, F1 0.9443, train 61s
+chosen: trial 4 (VAL acc 0.9592)

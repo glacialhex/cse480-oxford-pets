@@ -1,0 +1,30 @@
+instance trial 0: lr=0.005, 12 epochs
+
+  epoch  1  train loss 0.4398  VAL box AP 0.6688 mask AP 0.7895 (AP50 0.9890)  131.5s
+  epoch  2  train loss 0.1876  VAL box AP 0.7175 mask AP 0.7879 (AP50 0.9893)  129.7s
+  epoch  3  train loss 0.1679  VAL box AP 0.7239 mask AP 0.8029 (AP50 0.9889)  129.3s
+  epoch  4  train loss 0.1585  VAL box AP 0.7111 mask AP 0.7993 (AP50 0.9894)  129.9s
+  epoch  5  train loss 0.1478  VAL box AP 0.7266 mask AP 0.8076 (AP50 0.9893)  129.9s
+  epoch  6  train loss 0.1413  VAL box AP 0.7333 mask AP 0.8160 (AP50 0.9896)  131.0s
+  epoch  7  train loss 0.1340  VAL box AP 0.7361 mask AP 0.8174 (AP50 0.9893)  130.3s
+  epoch  8  train loss 0.1287  VAL box AP 0.7307 mask AP 0.8166 (AP50 0.9897)  131.1s
+  epoch  9  train loss 0.1241  VAL box AP 0.7406 mask AP 0.8185 (AP50 0.9898)  131.2s
+  epoch 10  train loss 0.1218  VAL box AP 0.7320 mask AP 0.8172 (AP50 0.9897)  131.3s
+  epoch 11  train loss 0.1200  VAL box AP 0.7302 mask AP 0.8163 (AP50 0.9896)  131.2s
+  epoch 12  train loss 0.1192  VAL box AP 0.7302 mask AP 0.8166 (AP50 0.9897)  130.9s
+instance trial 1: lr=0.02, 12 epochs
+  epoch  1  train loss 0.3382  VAL box AP 0.6889 mask AP 0.7396 (AP50 0.9877)  129.3s
+  epoch  2  train loss 0.2249  VAL box AP 0.6813 mask AP 0.7641 (AP50 0.9873)  129.1s
+  epoch  3  train loss 0.1945  VAL box AP 0.6990 mask AP 0.7799 (AP50 0.9868)  129.5s
+  epoch  4  train loss 0.1745  VAL box AP 0.7247 mask AP 0.7879 (AP50 0.9883)  129.3s
+  epoch  5  train loss 0.1570  VAL box AP 0.7188 mask AP 0.8109 (AP50 0.9896)  130.2s
+  epoch  6  train loss 0.1446  VAL box AP 0.7401 mask AP 0.8098 (AP50 0.9888)  131.2s
+  epoch  7  train loss 0.1345  VAL box AP 0.7309 mask AP 0.8095 (AP50 0.9887)  131.1s
+  epoch  8  train loss 0.1257  VAL box AP 0.7320 mask AP 0.8147 (AP50 0.9886)  131.3s
+  epoch  9  train loss 0.1190  VAL box AP 0.7266 mask AP 0.8156 (AP50 0.9888)  132.1s
+  epoch 10  train loss 0.1139  VAL box AP 0.7275 mask AP 0.8148 (AP50 0.9889)  131.4s
+  epoch 11  train loss 0.1114  VAL box AP 0.7265 mask AP 0.8169 (AP50 0.9888)  131.3s
+  epoch 12  train loss 0.1102  VAL box AP 0.7288 mask AP 0.8166 (AP50 0.9888)  132.0s
+ trial    lr  max_epochs extends  epochs_run  best_epoch  val_box_ap  val_box_ap50  val_mask_ap  val_mask_ap50     train_s  peak_gpu_mb  chosen
+     0 0.005          12    None          12           9    0.740581      0.979014     0.818530       0.989765 1567.282891  3074.333984    True
+     1 0.020          12    None          12          11    0.726533      0.971319     0.816934       0.988798 1567.941157  3071.120117   False

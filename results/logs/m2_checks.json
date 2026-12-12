@@ -1,0 +1,51 @@
+{
+  "run": {
+    "commit": "8e3ad0ba2f63ff62e907974b9af053da1c996bfc",
+    "uncommitted_changes": false,
+    "python": "3.12.6",
+    "torch": "2.15.0+cu132",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "cpu": "Intel64 Family 6 Model 79 Stepping 1, GenuineIntel",
+    "argv": [
+      "src\\m2_00_checks.py"
+    ],
+    "gpu": "NVIDIA GeForce RTX 3060"
+  },
+  "overfit": {
+    "model": "resnet50",
+    "images": 74,
+    "params": {
+      "weight_decay": 0.0001,
+      "batch_size": 32,
+      "dropout": 0.0,
+      "trial": 0,
+      "seed": 1,
+      "lr": 0.0003,
+      "frozen_stages": 0,
+      "label_smoothing": 0.0,
+      "augmentation": "weak"
+    },
+    "final_train_acc": 1.0,
+    "best_acc_on_same_images": 1.0,
+    "passed": true
+  },
+  "head_only": {
+    "model": "swin_t",
+    "train_images": 370,
+    "val_images": 736,
+    "params": {
+      "weight_decay": 0.0001,
+      "batch_size": 32,
+      "dropout": 0.0,
+      "trial": 0,
+      "seed": 1,
+      "lr": 0.001,
+      "frozen_stages": 4,
+      "label_smoothing": 0.1,
+      "augmentation": "medium"
+    },
+    "params_trainable": 29989,
+    "val_acc": 0.8328804347826086,
+    "passed": true
+  }
+}

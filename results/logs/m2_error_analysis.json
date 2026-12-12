@@ -1,0 +1,143 @@
+{
+  "tuned_versus": {
+    "resnet50": {
+      "only_first": 86,
+      "only_second": 73,
+      "p": 0.3412944918305005
+    },
+    "swin_t": {
+      "only_first": 85,
+      "only_second": 70,
+      "p": 0.2607320880006026
+    },
+    "convnext_tiny": {
+      "only_first": 60,
+      "only_second": 55,
+      "p": 0.7093227303228257
+    },
+    "m1_backbone_knn": {
+      "only_first": 226,
+      "only_second": 86,
+      "p": 1.1696952229269583e-15
+    }
+  },
+  "step1_networks": {
+    "resnet50|swin_t": {
+      "only_first": 91,
+      "only_second": 89,
+      "p": 0.9406117367092575
+    },
+    "resnet50|convnext_tiny": {
+      "only_first": 77,
+      "only_second": 85,
+      "p": 0.5824757301133328
+    },
+    "swin_t|convnext_tiny": {
+      "only_first": 73,
+      "only_second": 83,
+      "p": 0.47128610321960607
+    }
+  },
+  "errors": {
+    "resnet50": 234,
+    "swin_t": 236,
+    "convnext_tiny": 226,
+    "convnext_tiny_tuned": 221,
+    "m1_backbone_knn": 361
+  },
+  "species_accuracy": {
+    "resnet50": {
+      "cat": 0.9053254437869822,
+      "dog": 0.9509251810136766
+    },
+    "swin_t": {
+      "cat": 0.915469146238377,
+      "dog": 0.9452936444086887
+    },
+    "convnext_tiny": {
+      "cat": 0.9070160608622148,
+      "dog": 0.9533386967015286
+    },
+    "convnext_tiny_tuned": {
+      "cat": 0.9070160608622148,
+      "dog": 0.9553499597747386
+    },
+    "m1_backbone_knn": {
+      "cat": 0.7852916314454776,
+      "dog": 0.9569589702333066
+    }
+  },
+  "recall": {
+    "Abyssinian": 0.9795918367346939,
+    "american_bulldog": 0.96,
+    "american_pit_bull_terrier": 0.72,
+    "basset_hound": 0.95,
+    "beagle": 0.93,
+    "Bengal": 0.95,
+    "Birman": 0.8,
+    "Bombay": 0.9886363636363636,
+    "boxer": 0.9191919191919192,
+    "British_Shorthair": 0.87,
+    "chihuahua": 0.94,
+    "Egyptian_Mau": 0.865979381443299,
+    "english_cocker_spaniel": 0.99,
+    "english_setter": 0.99,
+    "german_shorthaired": 0.99,
+    "great_pyrenees": 0.99,
+    "havanese": 0.99,
+    "japanese_chin": 1.0,
+    "keeshond": 0.9595959595959596,
+    "leonberger": 1.0,
+    "Maine_Coon": 0.92,
+    "miniature_pinscher": 0.97,
+    "newfoundland": 0.98,
+    "Persian": 0.95,
+    "pomeranian": 1.0,
+    "pug": 0.98,
+    "Ragdoll": 0.81,
+    "Russian_Blue": 0.87,
+    "saint_bernard": 0.99,
+    "samoyed": 1.0,
+    "scottish_terrier": 1.0,
+    "shiba_inu": 0.99,
+    "Siamese": 0.91,
+    "Sphynx": 0.98,
+    "staffordshire_bull_terrier": 0.6404494382022472,
+    "wheaten_terrier": 0.97,
+    "yorkshire_terrier": 1.0
+  },
+  "confused_pairs": [
+    [
+      "american_pit_bull_terrier",
+      "staffordshire_bull_terrier",
+      27
+    ],
+    [
+      "Birman",
+      "Ragdoll",
+      27
+    ],
+    [
+      "american_bulldog",
+      "staffordshire_bull_terrier",
+      16
+    ],
+    [
+      "american_bulldog",
+      "american_pit_bull_terrier",
+      14
+    ],
+    [
+      "Bengal",
+      "Egyptian_Mau",
+      12
+    ],
+    [
+      "basset_hound",
+      "beagle",
+      9
+    ]
+  ],
+  "cat_dog_errors": 6,
+  "wrong_in_all_networks": 105
+}

@@ -43,6 +43,7 @@ M2_WARMUP_EPOCHS = 1       # linear warm-up, then cosine decay to 0 over the epo
 # Longer schedule: if the chosen setting of a search reaches its best VAL score in the last EXTEND_WITHIN epochs
 # of its budget (still improving when the budget ran out), the same setting is trained once more with
 # EXTEND_FACTOR times the epochs, and VAL decides between the two runs. Used by steps 2, 4 and 5.
+# Added while step 1 was running, before steps 2, 4 and 5 started and before any TEST evaluation.
 EXTEND_WITHIN, EXTEND_FACTOR = 2, 2
 M2_OPTIMISER = "AdamW"     # loss: cross-entropy with label smoothing; mixed precision (fp16) on CUDA
 

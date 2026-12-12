@@ -1,0 +1,55 @@
+{
+  "semantic_test": {
+    "iou_background": 0.9454496426366202,
+    "iou_pet": 0.8955151459470054,
+    "iou_border": 0.621462942048687,
+    "miou": 0.8208092435441042,
+    "pixel_acc": 0.9392677777976303
+  },
+  "semantic_ms_per_image": 4.774889104314462,
+  "instance_test": {
+    "box_ap": 0.8023941516876221,
+    "box_ap50": 0.9866904020309448,
+    "mask_ap": 0.8311671018600464,
+    "mask_ap50": 0.9887794852256775
+  },
+  "instance_ms_per_image": 25.673014855270935,
+  "pet_region_comparison": {
+    "semantic": {
+      "dataset_iou": 0.9257275334705067,
+      "mean_image_iou": 0.9187744460242264,
+      "median_image_iou": 0.9336263181804488
+    },
+    "instance": {
+      "dataset_iou": 0.9128634587374215,
+      "mean_image_iou": 0.9075606846613601,
+      "median_image_iou": 0.9219343138204745
+    },
+    "images_without_detection": 2,
+    "semantic_wins": 2703
+  },
+  "hardware": "NVIDIA GeForce RTX 3060",
+  "amp_semantic": true,
+  "test_images": 3662,
+  "excluded_test_images": [
+    "Egyptian_Mau_20",
+    "japanese_chin_199",
+    "keeshond_7",
+    "Persian_259",
+    "saint_bernard_60",
+    "saint_bernard_78",
+    "wheaten_terrier_195"
+  ],
+  "run": {
+    "commit": "858191224ecabfe54c86b25d9494bb4170f27550",
+    "uncommitted_changes": false,
+    "python": "3.12.6",
+    "torch": "2.15.0+cu132",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "cpu": "Intel64 Family 6 Model 79 Stepping 1, GenuineIntel",
+    "argv": [
+      "src\\m2_06_segmentation_test.py"
+    ],
+    "gpu": "NVIDIA GeForce RTX 3060"
+  }
+}
